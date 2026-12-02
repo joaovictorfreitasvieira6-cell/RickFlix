@@ -94,6 +94,17 @@ describe('loadConfig hardening', () => {
     expect(loadConfig(base).trustProxy).toBe(false)
   })
 
+  it.each(['0.0.0.0/0', '::/0', '10.0.0.0/7', 'fd00::/16', '10.0.0.0/33', '10.0.0.0/abc', '10.0.0.0/8/1', '127.0.0.1, 0.0.0.0/0'])(
+    'rejects TRUST_PROXY range %s',
+    (range) => {
+      expect(() => loadConfig({ ...base, TRUST_PROXY: range })).toThrow(/TRUST_PROXY/)
+    },
+  )
+
+  it('accepts narrow proxy ranges', () => {
+    expect(loadConfig({ ...base, TRUST_PROXY: '10.0.0.0/8,fd00::/64,::1' }).trustProxy).toEqual(['10.0.0.0/8', 'fd00::/64', '::1'])
+  })
+
   it('requires an https frontend in production and marks cookies Secure for https', () => {
     expect(() => loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'http://app.example.com' })).toThrow(/https/)
     expect(loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'https://app.example.com' }).secureCookies).toBe(true)

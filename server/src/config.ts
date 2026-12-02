@@ -1,6 +1,20 @@
 import { isIP } from 'node:net'
 import { z } from 'zod'
 
+/**
+ * A proxy IP or CIDR narrow enough to name real proxies. Wide ranges such as 0.0.0.0/0
+ * would trust every client, which is the same as TRUST_PROXY=true.
+ */
+function isNarrowProxyRange(entry: string): boolean {
+  const [address = '', prefix, ...rest] = entry.trim().split('/')
+  const version = isIP(address)
+  if (version === 0 || rest.length > 0) return false
+  if (prefix === undefined) return true
+  if (!/^\d{1,3}$/.test(prefix)) return false
+  const bits = Number(prefix)
+  return version === 4 ? bits >= 8 && bits <= 32 : bits >= 32 && bits <= 128
+}
+
 /** Treats empty strings from .env files as "not set". */
 const optionalSecret = z.preprocess(
   (value) => (value === '' ? undefined : value),
@@ -21,8 +35,8 @@ const envSchema = z.object({
     .default('false')
     .refine((value) => value !== 'true', 'Use a hop count (e.g. 1) or proxy IPs, never "true"')
     .refine(
-      (value) => value === 'false' || /^\d+$/.test(value) || value.split(',').every((ip) => isIP(ip.trim().split('/')[0] ?? '') !== 0),
-      'Use false, a hop count (e.g. 1) or a comma-separated list of proxy IPs/CIDRs',
+      (value) => value === 'false' || /^\d+$/.test(value) || value.split(',').every(isNarrowProxyRange),
+      'Use false, a hop count (e.g. 1) or proxy IPs/CIDRs (IPv4 prefix /8 to /32, IPv6 /32 to /128)',
     ),
   TMDB_API_KEY: optionalSecret,
   RAWG_API_KEY: optionalSecret,
