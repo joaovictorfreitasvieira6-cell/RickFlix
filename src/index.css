@@ -176,6 +176,7 @@ button, input, select, textarea {
 .button--primary:hover { background: #7dffc0; }
 .button--danger { border-color: rgba(255, 107, 138, 0.5); color: var(--danger); }
 
+.form.form--stack { grid-template-columns: minmax(0, 1fr); }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; align-items: end; }
 .field { display: grid; gap: 0.3rem; font-size: 0.9rem; color: var(--muted); }
 .field--wide { grid-column: 1 / -1; }

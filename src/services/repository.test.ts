@@ -41,9 +41,28 @@ describe('LocalCatalogRepository', () => {
   })
 
   it('adds a review stamped with the clock', () => {
-    const created = repository.addReview({ workId: 'interstellar', memberId: 'me', rating: 3, text: 'ok' })
+    const created = repository.addReview({ workId: 'hades', memberId: 'me', rating: 3, text: 'ok' })
     expect(created.createdAt).toBe(FIXED_NOW)
     expect(repository.load().reviews.at(-1)?.id).toBe(created.id)
+  })
+
+  it('keeps one review per member and work: a second save updates it instead of adding one', () => {
+    const first = repository.addReview({ workId: 'hades', memberId: 'me', rating: 2, text: 'primeira' })
+    const count = () => repository.load().reviews.filter((item) => item.workId === 'hades' && item.memberId === 'me').length
+    expect(count()).toBe(1)
+
+    const second = repository.addReview({ workId: 'hades', memberId: 'me', rating: 5, text: 'segunda' })
+    expect(count()).toBe(1)
+    expect(second.id).toBe(first.id)
+    expect(second).toMatchObject({ rating: 5, text: 'segunda', createdAt: FIXED_NOW })
+    expect(repository.load().reviews.find((item) => item.id === first.id)).toMatchObject({ rating: 5, text: 'segunda' })
+  })
+
+  it('does not merge reviews of different members or works', () => {
+    const before = repository.load().reviews.length
+    repository.addReview({ workId: 'blade-dawn', memberId: 'ana', rating: 3, text: '' })
+    repository.addReview({ workId: 'hades', memberId: 'me', rating: 3, text: '' })
+    expect(repository.load().reviews.length).toBe(before + 2)
   })
 
   it('adds a watchlist entry as "want" and can mark it done or remove it', () => {

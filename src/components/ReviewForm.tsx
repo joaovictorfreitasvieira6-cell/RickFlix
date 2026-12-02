@@ -23,7 +23,7 @@ export function ReviewForm({ initialRating = 0, initialText = '', onSubmit }: Re
   }
 
   return (
-    <form className="form" onSubmit={handleSubmit} aria-label="Avaliar obra">
+    <form className="form form--stack" onSubmit={handleSubmit} aria-label="Avaliar obra">
       <StarRating value={rating} onChange={setRating} label="Sua nota" />
       <label className="field">
         <span>Resenha (opcional)</span>

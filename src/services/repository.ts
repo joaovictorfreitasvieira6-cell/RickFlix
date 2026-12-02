@@ -47,7 +47,21 @@ export class LocalCatalogRepository implements CatalogRepository {
     return created
   }
 
+  /**
+   * Saves the member's review of a work. A member has at most one review per work, so a second
+   * save replaces the rating and text, keeps the id, and updates the date.
+   */
   addReview(review: Omit<Review, 'id' | 'createdAt'>): Review {
+    const existing = this.snapshot.reviews.find(
+      (item) => item.workId === review.workId && item.memberId === review.memberId,
+    )
+    if (existing) {
+      existing.rating = review.rating
+      existing.text = review.text
+      existing.createdAt = this.now()
+      this.persist()
+      return { ...existing }
+    }
     const created: Review = { ...review, id: createId('review'), createdAt: this.now() }
     this.snapshot.reviews.push(created)
     this.persist()

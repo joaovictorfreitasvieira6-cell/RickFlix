@@ -77,6 +77,22 @@ describe('work page', () => {
     expect(screen.getByText('Muito bom')).toBeInTheDocument()
   })
 
+  it('counts one review when the same member rates a work twice', async () => {
+    renderAt('/works/new')
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('Título'), 'Obra de teste')
+    await user.type(screen.getByLabelText('Gêneros (separados por vírgula)'), 'Drama')
+    await user.click(screen.getByRole('button', { name: 'Cadastrar' }))
+
+    await user.click(screen.getByRole('button', { name: '4 estrelas' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar avaliação' }))
+    await user.click(screen.getByRole('button', { name: '2 estrelas' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar avaliação' }))
+
+    expect(screen.getByText('1 avaliação(ões)')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Média do grupo: 2 de 5' })).toBeInTheDocument()
+  })
+
   it('shows an error when saving without a rating', async () => {
     renderAt('/works/hades')
     const user = userEvent.setup()
