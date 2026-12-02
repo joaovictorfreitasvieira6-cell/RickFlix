@@ -5,6 +5,7 @@
     "suspicious": "warn"
   },
   "rules": {
-    "no-console": "warn"
+    "no-console": "warn",
+    "oxc/no-async-endpoint-handlers": "off"
   }
 }
