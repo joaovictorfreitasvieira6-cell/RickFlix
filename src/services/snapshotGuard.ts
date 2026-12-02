@@ -1,0 +1,81 @@
+import type { CatalogSnapshot, Member, Review, WatchEntry, Work, WorkKind } from '../domain/types'
+import { isSafeImageUrl } from '../domain/cover'
+
+/**
+ * Checks data read back from browser storage. Anything that does not match the expected shape is dropped,
+ * so tampered or outdated data cannot break the UI. A broken image address is removed (the placeholder shows).
+ */
+type Dict = Record<string, unknown>
+
+const isRecord = (value: unknown): value is Dict => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isText = (value: unknown): value is string => typeof value === 'string'
+const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(isText)
+const isKind = (value: unknown): value is WorkKind => value === 'movie' || value === 'game'
+const isDate = (value: unknown): value is string => isText(value) && !Number.isNaN(Date.parse(value))
+const isRating = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5
+
+/** Keeps an optional image address only when it is safe. */
+function safeImage(value: unknown): string | undefined {
+  return isText(value) && isSafeImageUrl(value) ? value : undefined
+}
+
+function toMember(value: unknown): Member | null {
+  if (!isRecord(value) || !isText(value.id) || !isText(value.name) || !isText(value.handle)) return null
+  return { id: value.id, name: value.name, handle: value.handle }
+}
+
+function toWork(value: unknown): Work | null {
+  if (!isRecord(value)) return null
+  const { id, kind, title, year, genres, synopsis, coverUrl, createdBy } = value
+  if (!isText(id) || !isKind(kind) || !isText(title) || !title.trim() || !Number.isInteger(year)) return null
+  if (!isStringList(genres) || !isText(synopsis) || !isText(createdBy)) return null
+  // A cover that is not safe is cleared, so the work stays and shows the placeholder.
+  const safeCover = coverUrl === '' ? '' : safeImage(coverUrl) ?? ''
+  return { id, kind, title, year: year as number, genres, synopsis, coverUrl: safeCover, createdBy }
+}
+
+function toReview(value: unknown): Review | null {
+  if (!isRecord(value)) return null
+  const { id, workId, memberId, rating, text, createdAt } = value
+  if (!isText(id) || !isText(workId) || !isText(memberId) || !isRating(rating)) return null
+  if (!isText(text) || !isDate(createdAt)) return null
+  return { id, workId, memberId, rating, text, createdAt }
+}
+
+function toWatchEntry(value: unknown): WatchEntry | null {
+  if (!isRecord(value)) return null
+  const { id, memberId, workId, status, addedAt } = value
+  if (!isText(id) || !isText(memberId) || !isText(workId) || !isDate(addedAt)) return null
+  if (status !== 'want' && status !== 'done') return null
+  return { id, memberId, workId, status, addedAt }
+}
+
+/**
+ * Returns a checked snapshot, or null when the top level is not usable (the caller then falls back to the seed).
+ * Items that fail their checks are dropped, and so are reviews and list entries that point to missing members or works.
+ */
+export function sanitizeSnapshot(value: unknown): CatalogSnapshot | null {
+  if (!isRecord(value)) return null
+  const { members, works, reviews, watchlist } = value
+  if (!Array.isArray(members) || !Array.isArray(works) || !Array.isArray(reviews) || !Array.isArray(watchlist)) return null
+
+  const checkedMembers = members.map(toMember).filter((item): item is Member => item !== null)
+  if (checkedMembers.length === 0) return null
+  const checkedWorks = works.map(toWork).filter((item): item is Work => item !== null)
+
+  const memberIds = new Set(checkedMembers.map((member) => member.id))
+  const workIds = new Set(checkedWorks.map((work) => work.id))
+  const seenReviews = new Set<string>()
+  const checkedReviews = reviews.map(toReview).filter((item): item is Review => {
+    if (!item || !memberIds.has(item.memberId) || !workIds.has(item.workId)) return false
+    const key = `${item.workId}|${item.memberId}`
+    if (seenReviews.has(key)) return false
+    seenReviews.add(key)
+    return true
+  })
+  const checkedWatchlist = watchlist
+    .map(toWatchEntry)
+    .filter((item): item is WatchEntry => item !== null && memberIds.has(item.memberId) && workIds.has(item.workId))
+
+  return { members: checkedMembers, works: checkedWorks, reviews: checkedReviews, watchlist: checkedWatchlist }
+}
