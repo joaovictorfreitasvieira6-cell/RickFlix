@@ -1,14 +1,23 @@
 import type { Work } from '../domain/types'
+import { isSafeImageUrl } from '../domain/cover'
 
 interface WorkCoverProps {
   work: Work
   className?: string
 }
 
-/** Cover image from the URL in the catalog, or a neutral placeholder with the title's initials. */
+/** Cover from the catalog when its address is safe, otherwise a neutral placeholder with the title's initials. */
 export function WorkCover({ work, className = '' }: WorkCoverProps) {
-  if (work.coverUrl) {
-    return <img className={`work-cover ${className}`} src={work.coverUrl} alt={`Capa de ${work.title}`} loading="lazy" />
+  if (work.coverUrl && isSafeImageUrl(work.coverUrl)) {
+    return (
+      <img
+        className={`work-cover ${className}`}
+        src={work.coverUrl}
+        alt={`Capa de ${work.title}`}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+      />
+    )
   }
   const initials = work.title.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase()
   return (

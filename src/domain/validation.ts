@@ -1,4 +1,5 @@
 import type { Work, WorkKind } from './types'
+import { isSafeImageUrl } from './cover'
 
 export const REVIEW_TEXT_MAX_LENGTH = 800
 export const MIN_WORK_YEAR = 1888
@@ -20,7 +21,9 @@ export function validateWorkDraft(draft: WorkDraft, currentYear: number): string
     return `Informe um ano entre ${MIN_WORK_YEAR} e ${currentYear + 1}.`
   }
   if (draft.genres.length === 0) return 'Informe pelo menos um gênero.'
-  if (draft.coverUrl && !/^https?:\/\//.test(draft.coverUrl)) return 'A URL da capa deve começar com http:// ou https://.'
+  if (draft.coverUrl && !isSafeImageUrl(draft.coverUrl)) {
+    return 'A URL da capa deve ser uma imagem enviada ou um endereço https://.'
+  }
   return null
 }
 

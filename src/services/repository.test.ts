@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { LocalCatalogRepository, STORAGE_KEY, isCatalogSnapshot } from './repository'
+import { LocalCatalogRepository, STORAGE_KEY } from './repository'
 import { SEED_DATA } from '../data/seed'
-import type { CatalogSnapshot } from '../domain/types'
 
 class MemoryStorage {
   private data = new Map<string, string>()
@@ -104,10 +103,30 @@ describe('LocalCatalogRepository', () => {
   })
 })
 
-describe('isCatalogSnapshot', () => {
-  it('accepts the seed and rejects other values', () => {
-    expect(isCatalogSnapshot(SEED_DATA)).toBe(true)
-    expect(isCatalogSnapshot(null)).toBe(false)
-    expect(isCatalogSnapshot({ ...SEED_DATA, reviews: 'no' } as unknown as CatalogSnapshot)).toBe(false)
+describe('tampered storage', () => {
+  it('keeps the other reviews when one stored rating is wrong', () => {
+    const storage = new MemoryStorage()
+    const data = JSON.parse(JSON.stringify(SEED_DATA))
+    data.reviews[0].rating = 'muito'
+    storage.setItem(STORAGE_KEY, JSON.stringify(data))
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(repo.load().reviews.some((item) => item.id === 'r1')).toBe(false)
+    expect(repo.load().reviews).toHaveLength(SEED_DATA.reviews.length - 1)
+  })
+
+  it('falls back to the seed when the stored top level is an array', () => {
+    const storage = new MemoryStorage()
+    storage.setItem(STORAGE_KEY, JSON.stringify([1, 2, 3]))
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(repo.load().works).toHaveLength(SEED_DATA.works.length)
+  })
+
+  it('does not run scripts or keep unsafe covers that were stored', () => {
+    const storage = new MemoryStorage()
+    const data = JSON.parse(JSON.stringify(SEED_DATA))
+    data.works[0].coverUrl = 'javascript:alert(1)'
+    storage.setItem(STORAGE_KEY, JSON.stringify(data))
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(repo.load().works[0].coverUrl).toBe('')
   })
 })

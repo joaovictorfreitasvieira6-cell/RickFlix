@@ -1,4 +1,5 @@
 import type { CatalogSnapshot, Member, Review, WatchEntry, Work } from '../domain/types'
+import { sanitizeSnapshot } from './snapshotGuard'
 
 /**
  * The only way the UI reads and writes data. Swap the implementation (for example for an HTTP backend)
@@ -100,19 +101,9 @@ export class LocalCatalogRepository implements CatalogRepository {
     if (!raw) return null
     try {
       const parsed: unknown = JSON.parse(raw)
-      return isCatalogSnapshot(parsed) ? parsed : null
+      return sanitizeSnapshot(parsed)
     } catch {
       return null
     }
   }
-}
-
-/** Checks the stored shape so a corrupted entry falls back to the seed instead of crashing the app. */
-export function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Partial<CatalogSnapshot>
-  return Array.isArray(candidate.members)
-    && Array.isArray(candidate.works)
-    && Array.isArray(candidate.reviews)
-    && Array.isArray(candidate.watchlist)
 }
