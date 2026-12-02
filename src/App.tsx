@@ -1,0 +1,37 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AppShell } from './components/AppShell'
+import { CatalogProvider } from './state/CatalogContext'
+import type { CatalogRepository } from './services/repository'
+import { DashboardPage } from './pages/DashboardPage'
+import { ExplorePage } from './pages/ExplorePage'
+import { WorkPage } from './pages/WorkPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { WatchlistPage } from './pages/WatchlistPage'
+import { AddWorkPage } from './pages/AddWorkPage'
+
+export const CURRENT_MEMBER_ID = 'me'
+
+interface AppProps {
+  repository: CatalogRepository
+}
+
+/** Routes for the five pages plus the forms to add a work and rate it. */
+export function App({ repository }: AppProps) {
+  return (
+    <CatalogProvider repository={repository} currentMemberId={CURRENT_MEMBER_ID}>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="explore" element={<ExplorePage />} />
+            <Route path="works/new" element={<AddWorkPage />} />
+            <Route path="works/:workId" element={<WorkPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="profile/:memberId" element={<ProfilePage />} />
+            <Route path="my-list" element={<WatchlistPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </CatalogProvider>
+  )
+}
