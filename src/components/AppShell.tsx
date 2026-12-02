@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useCatalog } from '../state/useCatalog'
 
 const MENU = [
   { to: '/', label: 'Dashboard', end: true },
@@ -10,6 +11,7 @@ const MENU = [
 
 /** Fixed sidebar with the menu, and the page content on the right. Layout follows the reference. */
 export function AppShell() {
+  const { storageError } = useCatalog()
   return (
     <div className="app-shell">
       <aside className="sidebar" aria-label="Menu principal">
@@ -31,6 +33,7 @@ export function AppShell() {
         <p className="sidebar__footer muted">Dados de exemplo, salvos neste navegador.</p>
       </aside>
       <main className="content">
+        {storageError && <p className="msg msg--error" role="alert">{storageError}</p>}
         <Outlet />
       </main>
     </div>

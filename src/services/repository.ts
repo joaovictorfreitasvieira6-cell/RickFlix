@@ -3,7 +3,8 @@ import { sanitizeSnapshot } from './snapshotGuard'
 
 /**
  * The only way the UI reads and writes data. Swap the implementation (for example for an HTTP backend)
- * without touching components or hooks.
+ * without touching components or hooks. Writes never throw: if the browser cannot save, the change stays
+ * in memory and lastSaveFailed() reports it.
  */
 export interface CatalogRepository {
   load(): CatalogSnapshot
@@ -13,12 +14,16 @@ export interface CatalogRepository {
   setWatchStatus(entryId: string, status: WatchEntry['status']): void
   removeWatchEntry(entryId: string): void
   getMember(memberId: string): Member | undefined
+  lastSaveFailed(): boolean
 }
 
 /** Minimal storage contract, so tests can pass an in-memory object instead of the browser's localStorage. */
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export const STORAGE_KEY = 'rickflix.catalog.v1'
+
+/** Shown when the browser refuses to save (usually the storage is full). The data is kept until the page is closed. */
+export const STORAGE_FULL_MESSAGE = 'Não foi possível salvar neste navegador (espaço cheio). As alterações ficam só nesta página até você recarregar. Use imagens menores ou remova alguma capa.'
 
 /** Creates a short id that is unique enough for a small group of friends. */
 export function createId(prefix: string): string {
@@ -29,16 +34,28 @@ export function createId(prefix: string): string {
 export class LocalCatalogRepository implements CatalogRepository {
   private readonly storage: KeyValueStorage
   private readonly now: () => string
+  private readonly allowLocalHttp: boolean
   private snapshot: CatalogSnapshot
+  private saveFailed = false
 
-  constructor(storage: KeyValueStorage, seed: CatalogSnapshot, now: () => string = () => new Date().toISOString()) {
+  constructor(
+    storage: KeyValueStorage,
+    seed: CatalogSnapshot,
+    now: () => string = () => new Date().toISOString(),
+    allowLocalHttp = false,
+  ) {
     this.storage = storage
     this.now = now
+    this.allowLocalHttp = allowLocalHttp
     this.snapshot = this.readStored() ?? structuredClone(seed)
   }
 
   load(): CatalogSnapshot {
     return structuredClone(this.snapshot)
+  }
+
+  lastSaveFailed(): boolean {
+    return this.saveFailed
   }
 
   addWork(work: Omit<Work, 'id'>): Work {
@@ -92,16 +109,27 @@ export class LocalCatalogRepository implements CatalogRepository {
     return this.snapshot.members.find((member) => member.id === memberId)
   }
 
+  /** Saves the snapshot. A failure (for example a full quota) is recorded, and the in-memory data is kept. */
   private persist(): void {
-    this.storage.setItem(STORAGE_KEY, JSON.stringify(this.snapshot))
+    try {
+      this.storage.setItem(STORAGE_KEY, JSON.stringify(this.snapshot))
+      this.saveFailed = false
+    } catch {
+      this.saveFailed = true
+    }
   }
 
   private readStored(): CatalogSnapshot | null {
-    const raw = this.storage.getItem(STORAGE_KEY)
+    let raw: string | null
+    try {
+      raw = this.storage.getItem(STORAGE_KEY)
+    } catch {
+      return null
+    }
     if (!raw) return null
     try {
       const parsed: unknown = JSON.parse(raw)
-      return sanitizeSnapshot(parsed)
+      return sanitizeSnapshot(parsed, this.allowLocalHttp)
     } catch {
       return null
     }

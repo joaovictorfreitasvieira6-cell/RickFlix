@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import type { CatalogRepository } from '../services/repository'
+import { STORAGE_FULL_MESSAGE, type CatalogRepository } from '../services/repository'
 import type { CatalogSnapshot } from '../domain/types'
 import { CatalogContext, type CatalogContextValue } from './catalogStore'
 
@@ -13,8 +13,12 @@ interface CatalogProviderProps {
 /** Holds the catalog snapshot in React state and refreshes it after each write through the repository. */
 export function CatalogProvider({ repository, currentMemberId, children }: CatalogProviderProps) {
   const [snapshot, setSnapshot] = useState<CatalogSnapshot>(() => repository.load())
+  const [storageError, setStorageError] = useState<string | null>(null)
 
-  const refresh = useCallback(() => setSnapshot(repository.load()), [repository])
+  const refresh = useCallback(() => {
+    setSnapshot(repository.load())
+    setStorageError(repository.lastSaveFailed() ? STORAGE_FULL_MESSAGE : null)
+  }, [repository])
 
   const addWork = useCallback<CatalogContextValue['addWork']>((work) => {
     const created = repository.addWork({ ...work, createdBy: currentMemberId })
@@ -47,12 +51,13 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
   const value = useMemo<CatalogContextValue>(() => ({
     snapshot,
     currentMemberId,
+    storageError,
     addWork,
     addReview,
     addToWatchlist,
     setWatchStatus,
     removeFromWatchlist,
-  }), [snapshot, currentMemberId, addWork, addReview, addToWatchlist, setWatchStatus, removeFromWatchlist])
+  }), [snapshot, currentMemberId, storageError, addWork, addReview, addToWatchlist, setWatchStatus, removeFromWatchlist])
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>
 }

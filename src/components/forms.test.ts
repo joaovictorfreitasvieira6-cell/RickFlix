@@ -39,9 +39,20 @@ describe('validateWorkDraft', () => {
     expect(validateWorkDraft({ ...validDraft, genres: [] }, currentYear)).toMatch(/gênero/)
   })
 
-  it('only accepts http and https cover URLs', () => {
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'javascript:alert(1)' }, currentYear)).toMatch(/URL/)
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'https://exemplo.com/capa.jpg' }, currentYear)).toBeNull()
+  it('only accepts https cover URLs in production mode', () => {
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'javascript:alert(1)' }, currentYear, false)).toMatch(/https/)
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://localhost:5173/a.png' }, currentYear, false)).toMatch(/https/)
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'https://exemplo.com/capa.jpg' }, currentYear, false)).toBeNull()
+  })
+
+  it('accepts localhost http only in development mode', () => {
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://localhost:5173/a.png' }, currentYear, true)).toBeNull()
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://exemplo.com/a.png' }, currentYear, true)).toMatch(/https/)
+  })
+
+  it('reports an over-long cover link in Portuguese', () => {
+    const long = 'https://exemplo.com/' + 'a'.repeat(2100)
+    expect(validateWorkDraft({ ...validDraft, coverUrl: long }, currentYear)).toMatch(/longo demais/)
   })
 })
 

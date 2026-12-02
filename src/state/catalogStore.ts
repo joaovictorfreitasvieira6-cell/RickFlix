@@ -4,6 +4,8 @@ import type { Review, WatchEntry, Work, CatalogSnapshot } from '../domain/types'
 export interface CatalogContextValue {
   snapshot: CatalogSnapshot
   currentMemberId: string
+  /** Message when the last change could not be saved to the browser, otherwise null. */
+  storageError: string | null
   addWork: (work: Omit<Work, 'id' | 'createdBy'>) => Work
   addReview: (workId: string, rating: number, text: string) => Review
   addToWatchlist: (workId: string) => WatchEntry
