@@ -2,16 +2,29 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCatalog } from '../state/useCatalog'
 import { WorkForm } from '../components/WorkForm'
+import { WorkSearchPanel } from '../components/WorkSearchPanel'
 import type { WorkDraft } from '../domain/validation'
+import type { ExternalWorkResult } from '../domain/externalWork'
+import { isAlreadyImported, toWorkDraft } from '../domain/externalWork'
 
-/** Page to add a film or game to the shared catalog, then open its page. */
+/** Page to add a film or game: search and import from external catalogs, or fill the form by hand. */
 export function AddWorkPage() {
-  const { addWork } = useCatalog()
+  const { snapshot, addWork, importWork } = useCatalog()
   const navigate = useNavigate()
   const [currentYear] = useState(() => new Date().getFullYear())
+  const [notice, setNotice] = useState<string | null>(null)
 
   function handleSubmit(draft: WorkDraft) {
     const created = addWork(draft)
+    navigate(`/works/${created.id}`)
+  }
+
+  function handleImport(result: ExternalWorkResult) {
+    if (isAlreadyImported(snapshot.works, result)) {
+      setNotice('Essa obra já está no catálogo.')
+      return
+    }
+    const created = importWork(toWorkDraft(result))
     navigate(`/works/${created.id}`)
   }
 
@@ -19,9 +32,12 @@ export function AddWorkPage() {
     <div className="page">
       <header className="page__header">
         <h1>Cadastrar obra</h1>
-        <p className="muted">Inclua um filme ou jogo no catálogo do grupo.</p>
+        <p className="muted">Busque para importar com capa e dados, ou preencha o formulário.</p>
       </header>
+      {notice && <p className="msg" role="status">{notice}</p>}
+      <WorkSearchPanel works={snapshot.works} onImport={handleImport} />
       <section className="panel">
+        <h2>Cadastrar manualmente</h2>
         <WorkForm currentYear={currentYear} onSubmit={handleSubmit} />
       </section>
     </div>

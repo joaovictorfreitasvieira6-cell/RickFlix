@@ -26,6 +26,12 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
     return created
   }, [repository, currentMemberId, refresh])
 
+  const importWork = useCallback<CatalogContextValue['importWork']>((work) => {
+    const saved = repository.importWork({ ...work, createdBy: currentMemberId })
+    refresh()
+    return saved
+  }, [repository, currentMemberId, refresh])
+
   const addReview = useCallback<CatalogContextValue['addReview']>((workId, rating, text) => {
     const created = repository.addReview({ workId, memberId: currentMemberId, rating, text })
     refresh()
@@ -53,11 +59,12 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
     currentMemberId,
     storageError,
     addWork,
+    importWork,
     addReview,
     addToWatchlist,
     setWatchStatus,
     removeFromWatchlist,
-  }), [snapshot, currentMemberId, storageError, addWork, addReview, addToWatchlist, setWatchStatus, removeFromWatchlist])
+  }), [snapshot, currentMemberId, storageError, addWork, importWork, addReview, addToWatchlist, setWatchStatus, removeFromWatchlist])
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>
 }
