@@ -17,6 +17,7 @@ export const testConfig = (overrides: Partial<AppConfig> = {}): AppConfig => ({
   inviteCode: INVITE_CODE,
   sessionTtlMs: 60 * 60 * 1000,
   trustProxy: false,
+  secureCookies: false,
   ...overrides,
 })
 

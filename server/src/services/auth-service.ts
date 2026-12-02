@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { AppError } from '../domain/errors.js'
+import { AppError, handleTaken } from '../domain/errors.js'
 import type { Member } from '../domain/types.js'
 import type { MemberRepository, SessionRepository } from '../repositories/interfaces.js'
 import type { PasswordHasher } from './password-hasher.js'
@@ -49,7 +49,7 @@ export class AuthService {
       throw new AppError(403, 'INVALID_INVITE', 'Invalid invite code')
     }
     if (this.members.findByHandle(input.handle)) {
-      throw new AppError(409, 'HANDLE_TAKEN', 'This handle is already in use')
+      throw handleTaken()
     }
     const passwordHash = await this.hasher.hash(input.password)
     const member = this.members.create({ name: input.name, handle: input.handle, passwordHash })

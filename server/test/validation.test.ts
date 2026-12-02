@@ -82,3 +82,22 @@ describe('loadConfig', () => {
     expect(config.rawgApiKey).toBeUndefined()
   })
 })
+
+describe('loadConfig hardening', () => {
+  const base = { INVITE_CODE: 'long-enough-invite' }
+
+  it('rejects TRUST_PROXY=true and parses hop counts and proxy IPs', () => {
+    expect(() => loadConfig({ ...base, TRUST_PROXY: 'true' })).toThrow(/TRUST_PROXY/)
+    expect(() => loadConfig({ ...base, TRUST_PROXY: 'not-an-ip' })).toThrow(/TRUST_PROXY/)
+    expect(loadConfig({ ...base, TRUST_PROXY: '1' }).trustProxy).toBe(1)
+    expect(loadConfig({ ...base, TRUST_PROXY: '127.0.0.1, 10.0.0.0/8' }).trustProxy).toEqual(['127.0.0.1', '10.0.0.0/8'])
+    expect(loadConfig(base).trustProxy).toBe(false)
+  })
+
+  it('requires an https frontend in production and marks cookies Secure for https', () => {
+    expect(() => loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'http://app.example.com' })).toThrow(/https/)
+    expect(loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'https://app.example.com' }).secureCookies).toBe(true)
+    expect(loadConfig({ ...base, CORS_ORIGIN: 'https://app.example.com' }).secureCookies).toBe(true)
+    expect(loadConfig(base).secureCookies).toBe(false)
+  })
+})

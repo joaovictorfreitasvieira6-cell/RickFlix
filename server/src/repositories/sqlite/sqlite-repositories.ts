@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
+import { handleTaken } from '../../domain/errors.js'
 import type { Member, Review, WatchEntry, Work, WorkKind } from '../../domain/types.js'
 import type {
   MemberRepository,
@@ -61,9 +62,17 @@ export class SqliteMemberRepository implements MemberRepository {
 
   create(input: { name: string; handle: string; passwordHash: string }): Member {
     const id = randomUUID()
-    this.db
-      .prepare('INSERT INTO members (id, name, handle, password_hash, created_at) VALUES (?, ?, ?, ?, ?)')
-      .run(id, input.name, input.handle, input.passwordHash, nowIso())
+    try {
+      this.db
+        .prepare('INSERT INTO members (id, name, handle, password_hash, created_at) VALUES (?, ?, ?, ?, ?)')
+        .run(id, input.name, input.handle, input.passwordHash, nowIso())
+    } catch (error) {
+      // Two sign-ups racing for the same handle: the UNIQUE index wins, report it as a conflict.
+      if (String((error as Error).message).includes('UNIQUE constraint failed: members.handle')) {
+        throw handleTaken()
+      }
+      throw error
+    }
     return { id, name: input.name, handle: input.handle }
   }
 

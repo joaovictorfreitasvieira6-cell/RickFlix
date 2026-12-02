@@ -43,11 +43,14 @@ Call the API with `fetch(url, { credentials: 'include' })` and JSON bodies
 - Passwords: scrypt from `node:crypto` (salted, memory-hard, N = 2^15). It is on the allowed
   list (bcrypt/argon2/scrypt) and needs no native add-on.
 - Sessions: a random 256-bit token in a cookie with `httpOnly`, `SameSite=Strict`,
-  `Path=/api` and `Secure` in production. The database stores only the token's SHA-256, so
+  `Path=/api` and `Secure` in production or whenever `CORS_ORIGIN` is https. In production,
+  an http `CORS_ORIGIN` stops the server at startup. The database stores only the token's SHA-256, so
   a leaked database does not give anyone a live session. Logout deletes the session.
 - CSRF: `SameSite=Strict`, plus the API accepts only `application/json` bodies (a cross-site
   form cannot send them without a CORS preflight, and CORS allows only `CORS_ORIGIN`).
-- Brute force: sign-up and login are limited to 10 attempts per IP per 15 minutes.
+- Brute force: sign-up and login are limited to 10 attempts per IP per 15 minutes. Behind a
+  proxy, set `TRUST_PROXY` to the hop count or proxy IPs (never `true`, which lets clients
+  spoof `X-Forwarded-For`) and keep `HOST=127.0.0.1`.
   Wrong password and unknown handle return the same error, with the same timing.
 
 `SameSite=Strict` means the frontend and the API must be on the same site (for example
@@ -93,3 +96,7 @@ it), and `Work` has `source` / `externalId` (both `null` for manual entries).
 - Helmet headers (`default-src 'none'`, nosniff, frame-ancestors none), a 16 KB body limit,
   a global rate limit (120 requests per minute) and 30 searches per minute.
 - Cover URLs must be `https:` (or empty), so `javascript:` or `data:` URLs cannot reach the UI.
+- Text fields are stored as typed. The frontend must render them as text (React's default;
+  never `dangerouslySetInnerHTML`) and use `coverUrl` only in `<img src>`.
+- By design, any signed-in member can read the member list, all reviews and any member's
+  watchlist; writes are limited to the member's own data.

@@ -127,3 +127,34 @@ describe('auth', () => {
     expect(response.statusCode).toBe(415)
   })
 })
+
+describe('handle race', () => {
+  it('turns a UNIQUE violation on insert into HANDLE_TAKEN (409)', async () => {
+    const { db } = await createTestApp()
+    const { SqliteMemberRepository } = await import('../src/repositories/sqlite/sqlite-repositories.js')
+    const members = new SqliteMemberRepository(db)
+    members.create({ name: 'Rick', handle: 'rick', passwordHash: 'x' })
+    expect(() => members.create({ name: 'Rick C-137', handle: 'RICK', passwordHash: 'y' })).toThrow(
+      expect.objectContaining({ statusCode: 409, code: 'HANDLE_TAKEN' }),
+    )
+  })
+})
+
+describe('rate limit behind a proxy', () => {
+  it('ignores client-spoofed X-Forwarded-For entries with TRUST_PROXY=1', async () => {
+    const { testConfig } = await import('./helpers.js')
+    const ctx = await createTestApp({ config: testConfig({ trustProxy: 1 }), authAttemptsPerWindow: 2 })
+    // The proxy appends the real client IP (9.9.9.9); the attacker controls only the first entry.
+    const attempt = (spoofed: string) =>
+      ctx.app.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        headers: { 'x-forwarded-for': `${spoofed}, 9.9.9.9` },
+        payload: { handle: 'x', password: 'y' },
+      })
+    expect((await attempt('1.1.1.1')).statusCode).toBe(401)
+    expect((await attempt('2.2.2.2')).statusCode).toBe(401)
+    expect((await attempt('3.3.3.3')).statusCode).toBe(429)
+    await ctx.app.close()
+  })
+})

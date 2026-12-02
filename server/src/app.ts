@@ -43,7 +43,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
 
   const app = Fastify({
     bodyLimit: BODY_LIMIT_BYTES,
-    trustProxy: config.trustProxy,
+    trustProxy: toFastifyTrustProxy(config.trustProxy),
     logger: deps.logger === false ? false : {
       level: config.isProduction ? 'info' : 'debug',
       redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
@@ -89,7 +89,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } }),
   )
 
-  const cookieOptions = { secure: config.isProduction }
+  const cookieOptions = { secure: config.secureCookies }
   await app.register(
     async (api) => {
       api.get('/health', async () => ({ status: 'ok' }))
@@ -105,4 +105,10 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   })
 
   return app
+}
+
+/** Hop count becomes "trust the first N hops" (same as proxy-addr); IP lists pass through. */
+function toFastifyTrustProxy(value: AppConfig['trustProxy']): boolean | string[] | ((address: string, hop: number) => boolean) {
+  if (typeof value === 'number') return (_address, hop) => hop < value
+  return value
 }
