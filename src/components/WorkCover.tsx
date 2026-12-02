@@ -3,7 +3,7 @@ import { isSafeImageUrl } from '../domain/cover'
 import { ALLOW_LOCAL_HTTP } from '../config'
 
 interface WorkCoverProps {
-  work: Work
+  work: Pick<Work, 'title' | 'coverUrl'>
   className?: string
 }
 

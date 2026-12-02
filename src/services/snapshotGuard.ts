@@ -26,7 +26,11 @@ function toWork(value: unknown, allowLocalHttp: boolean): Work | null {
   if (!isStringList(genres) || !isText(synopsis) || !isText(createdBy)) return null
   // A cover that is not safe (or too large) is cleared, so the work stays and shows the placeholder.
   const safeCover = isText(coverUrl) && coverUrl !== '' && isSafeImageUrl(coverUrl, allowLocalHttp) ? coverUrl : ''
-  return { id, kind, title, year: year as number, genres, synopsis, coverUrl: safeCover, createdBy }
+  const work: Work = { id, kind, title, year: year as number, genres, synopsis, coverUrl: safeCover, createdBy }
+  // Import origin: kept so an imported work is recognised and not imported twice.
+  if (value.source === 'tmdb' || value.source === 'rawg') work.source = value.source
+  if (isText(value.externalId)) work.externalId = value.externalId
+  return work
 }
 
 function toReview(value: unknown): Review | null {

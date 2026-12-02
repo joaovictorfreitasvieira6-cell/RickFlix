@@ -1,5 +1,6 @@
 import type { CatalogSnapshot, Member, Review, WatchEntry, Work } from '../domain/types'
 import { sanitizeSnapshot } from './snapshotGuard'
+import { isAlreadyImported } from '../domain/externalWork'
 
 /**
  * The only way the UI reads and writes data. Swap the implementation (for example for an HTTP backend)
@@ -9,6 +10,7 @@ import { sanitizeSnapshot } from './snapshotGuard'
 export interface CatalogRepository {
   load(): CatalogSnapshot
   addWork(work: Omit<Work, 'id'>): Work
+  importWork(work: Omit<Work, 'id'>): Work
   addReview(review: Omit<Review, 'id' | 'createdAt'>): Review
   addWatchEntry(entry: Omit<WatchEntry, 'id' | 'addedAt' | 'status'>): WatchEntry
   setWatchStatus(entryId: string, status: WatchEntry['status']): void
@@ -69,6 +71,14 @@ export class LocalCatalogRepository implements CatalogRepository {
    * Saves the member's review of a work. A member has at most one review per work, so a second
    * save replaces the rating and text, keeps the id, and updates the date.
    */
+  importWork(work: Omit<Work, 'id'>): Work {
+    if (work.source && work.externalId && isAlreadyImported(this.snapshot.works, { source: work.source, externalId: work.externalId })) {
+      const existing = this.snapshot.works.find((item) => item.source === work.source && item.externalId === work.externalId)
+      if (existing) return existing
+    }
+    return this.addWork(work)
+  }
+
   addReview(review: Omit<Review, 'id' | 'createdAt'>): Review {
     const existing = this.snapshot.reviews.find(
       (item) => item.workId === review.workId && item.memberId === review.memberId,
