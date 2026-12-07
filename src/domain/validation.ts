@@ -1,5 +1,5 @@
 import type { Work, WorkKind } from './types'
-import { isSafeImageUrl } from './cover'
+import { coverProblem } from './cover'
 
 export const REVIEW_TEXT_MAX_LENGTH = 800
 export const MIN_WORK_YEAR = 1888
@@ -14,15 +14,19 @@ export function validateReview(rating: number, text: string): string | null {
 /** A catalog entry before the app assigns its id and author. */
 export type WorkDraft = Omit<Work, 'id' | 'createdBy'>
 
-/** Returns an error message for an invalid catalog entry, or null when it is valid. */
-export function validateWorkDraft(draft: WorkDraft, currentYear: number): string | null {
+/**
+ * Returns an error message for an invalid catalog entry, or null when it is valid.
+ * allowLocalHttp follows the build mode (see config.ts).
+ */
+export function validateWorkDraft(draft: WorkDraft, currentYear: number, allowLocalHttp = false): string | null {
   if (!draft.title.trim()) return 'Informe o título.'
   if (!Number.isInteger(draft.year) || draft.year < MIN_WORK_YEAR || draft.year > currentYear + 1) {
     return `Informe um ano entre ${MIN_WORK_YEAR} e ${currentYear + 1}.`
   }
   if (draft.genres.length === 0) return 'Informe pelo menos um gênero.'
-  if (draft.coverUrl && !isSafeImageUrl(draft.coverUrl)) {
-    return 'A URL da capa deve ser uma imagem enviada ou um endereço https://.'
+  if (draft.coverUrl) {
+    const problem = coverProblem(draft.coverUrl, allowLocalHttp)
+    if (problem) return problem
   }
   return null
 }

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import type { WorkKind } from '../domain/types'
 import { parseGenres, validateWorkDraft, type WorkDraft } from '../domain/validation'
+import { MAX_COVER_URL_LENGTH } from '../domain/cover'
+import { ALLOW_LOCAL_HTTP } from '../config'
 
 interface WorkFormProps {
   currentYear: number
@@ -27,7 +29,7 @@ export function WorkForm({ currentYear, onSubmit }: WorkFormProps) {
       synopsis: synopsis.trim(),
       coverUrl: coverUrl.trim(),
     }
-    const problem = validateWorkDraft(draft, currentYear)
+    const problem = validateWorkDraft(draft, currentYear, ALLOW_LOCAL_HTTP)
     setError(problem)
     if (problem) return
     onSubmit(draft)
@@ -60,7 +62,7 @@ export function WorkForm({ currentYear, onSubmit }: WorkFormProps) {
       </label>
       <label className="field field--wide">
         <span>URL da capa (opcional)</span>
-        <input type="url" value={coverUrl} onChange={(event) => setCoverUrl(event.target.value)} placeholder="https://..." />
+        <input type="url" value={coverUrl} maxLength={MAX_COVER_URL_LENGTH} onChange={(event) => setCoverUrl(event.target.value)} placeholder="https://..." />
       </label>
       {error && <p className="form__error field--wide" role="alert">{error}</p>}
       <button type="submit" className="button button--primary">Cadastrar</button>

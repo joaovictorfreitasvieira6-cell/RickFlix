@@ -9,6 +9,21 @@ describe('sanitizeSnapshot', () => {
     expect(sanitizeSnapshot(clone())).toEqual(SEED_DATA)
   })
 
+  it('keeps the import origin (source and externalId) of an imported work', () => {
+    const data = clone()
+    data.works[0].source = 'tmdb'
+    data.works[0].externalId = '603'
+    const work = sanitizeSnapshot(data)!.works.find((item) => item.id === 'interstellar')!
+    expect(work).toMatchObject({ source: 'tmdb', externalId: '603' })
+  })
+
+  it('drops an unknown import source but keeps the work', () => {
+    const data = clone()
+    data.works[0].source = 'imdb'
+    const work = sanitizeSnapshot(data)!.works.find((item) => item.id === 'interstellar')!
+    expect(work.source).toBeUndefined()
+  })
+
   it('rejects a top level that is not usable', () => {
     expect(sanitizeSnapshot(null)).toBeNull()
     expect(sanitizeSnapshot({ ...clone(), reviews: 'no' })).toBeNull()

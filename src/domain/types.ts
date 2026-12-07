@@ -12,7 +12,14 @@ export interface Work {
   /** Cover image URL. Empty string shows a placeholder, so no copyrighted art ships in the repo. */
   coverUrl: string
   createdBy: string
+  /** Where the work was imported from, if it came from an external catalog. */
+  source?: ExternalSource
+  /** Id of the work in the external catalog. Together with source it prevents importing the same work twice. */
+  externalId?: string
 }
+
+/** External catalogs that can supply works. */
+export type ExternalSource = 'tmdb' | 'rawg'
 
 /** A person in the group. */
 export interface Member {

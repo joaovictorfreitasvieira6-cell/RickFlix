@@ -103,6 +103,56 @@ describe('LocalCatalogRepository', () => {
   })
 })
 
+describe('storage quota', () => {
+  class FullStorage extends MemoryStorage {
+    full = true
+    override setItem(key: string, value: string) {
+      if (this.full) throw new Error('QuotaExceededError')
+      super.setItem(key, value)
+    }
+  }
+
+  it('does not throw when the browser cannot save; the change stays in memory and is reported', () => {
+    const storage = new FullStorage()
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(() => repo.addWork({
+      kind: 'movie', title: 'Sem espaço', year: 2024, genres: ['Drama'], synopsis: '', coverUrl: '', createdBy: 'me',
+    })).not.toThrow()
+    expect(repo.load().works.some((work) => work.title === 'Sem espaço')).toBe(true)
+    expect(repo.lastSaveFailed()).toBe(true)
+  })
+
+  it('clears the failure flag after a save that succeeds', () => {
+    const storage = new FullStorage()
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    repo.addReview({ workId: 'hades', memberId: 'me', rating: 3, text: '' })
+    expect(repo.lastSaveFailed()).toBe(true)
+    storage.full = false
+    repo.addReview({ workId: 'hades', memberId: 'me', rating: 4, text: 'ok' })
+    expect(repo.lastSaveFailed()).toBe(false)
+  })
+
+  it('does not throw when reading the stored data fails', () => {
+    const broken = { getItem: () => { throw new Error('denied') }, setItem: () => {} }
+    const repo = new LocalCatalogRepository(broken, SEED_DATA, clock)
+    expect(repo.load().works).toHaveLength(SEED_DATA.works.length)
+  })
+})
+
+describe('local http in stored data', () => {
+  it('keeps a localhost cover only when the repository runs in development mode', () => {
+    const data = JSON.parse(JSON.stringify(SEED_DATA))
+    data.works[0].coverUrl = 'http://localhost:5173/capa.png'
+    const dev = new MemoryStorage()
+    dev.setItem(STORAGE_KEY, JSON.stringify(data))
+    expect(new LocalCatalogRepository(dev, SEED_DATA, clock, true).load().works[0].coverUrl).toBe('http://localhost:5173/capa.png')
+
+    const prod = new MemoryStorage()
+    prod.setItem(STORAGE_KEY, JSON.stringify(data))
+    expect(new LocalCatalogRepository(prod, SEED_DATA, clock, false).load().works[0].coverUrl).toBe('')
+  })
+})
+
 describe('tampered storage', () => {
   it('keeps the other reviews when one stored rating is wrong', () => {
     const storage = new MemoryStorage()

@@ -1,14 +1,15 @@
 import type { Work } from '../domain/types'
 import { isSafeImageUrl } from '../domain/cover'
+import { ALLOW_LOCAL_HTTP } from '../config'
 
 interface WorkCoverProps {
-  work: Work
+  work: Pick<Work, 'title' | 'coverUrl'>
   className?: string
 }
 
 /** Cover from the catalog when its address is safe, otherwise a neutral placeholder with the title's initials. */
 export function WorkCover({ work, className = '' }: WorkCoverProps) {
-  if (work.coverUrl && isSafeImageUrl(work.coverUrl)) {
+  if (work.coverUrl && isSafeImageUrl(work.coverUrl, ALLOW_LOCAL_HTTP)) {
     return (
       <img
         className={`work-cover ${className}`}
