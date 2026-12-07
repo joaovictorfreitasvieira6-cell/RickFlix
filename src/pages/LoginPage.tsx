@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useSession } from '../auth/useSession'
+import { AuthShowcase } from '../components/AuthShowcase'
 import { validateLogin } from '../auth/authValidation'
 
 /** Sign-in screen. Email and passwords are only sent to the server; nothing is stored in the browser. */
@@ -25,6 +26,7 @@ export function LoginPage() {
 
   return (
     <div className="auth-page">
+      <AuthShowcase />
       <section className="auth-card" aria-labelledby="login-title">
         <p className="auth-card__brand"><span className="brand__portal" aria-hidden="true" /> RickFlix</p>
         <h1 id="login-title">Entrar</h1>

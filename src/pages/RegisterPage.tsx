@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useSession } from '../auth/useSession'
+import { AuthShowcase } from '../components/AuthShowcase'
 import { validateRegistration, MIN_PASSWORD_LENGTH } from '../auth/authValidation'
 
 /** Sign-up screen. Needs the group's invite code, which is checked by the server. */
@@ -27,6 +28,7 @@ export function RegisterPage() {
 
   return (
     <div className="auth-page">
+      <AuthShowcase />
       <section className="auth-card" aria-labelledby="register-title">
         <p className="auth-card__brand"><span className="brand__portal" aria-hidden="true" /> RickFlix</p>
         <h1 id="register-title">Criar conta</h1>

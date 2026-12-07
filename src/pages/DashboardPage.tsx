@@ -31,26 +31,24 @@ export function DashboardPage() {
         ? <FeaturedWork work={featured} averageRating={averageForWork(snapshot.reviews, featured.id)} reviewCount={reviewsForWork(snapshot.reviews, featured.id).length} />
         : <p className="empty">Nenhuma obra cadastrada ainda.</p>}
 
+      <section className="panel" aria-labelledby="stats-title">
+        <h2 id="stats-title">Suas estatísticas</h2>
+        <div className="stat-grid">
+          <StatCard label="Avaliações" value={mine.reviewCount} />
+          <StatCard label="Sua média" value={mine.averageGiven.toFixed(1)} hint="de 5 estrelas" />
+          <StatCard label="Média do grupo" value={groupAverage.toFixed(1)} hint={`${snapshot.reviews.length} notas`} />
+          <StatCard label="Gênero favorito" value={mine.favouriteGenre ?? '—'} />
+        </div>
+      </section>
+
       <ShelfRow title="Adicionadas recentemente" works={recent.slice(1)} emptyText="Nenhuma outra obra ainda." />
       <ShelfRow title="Filmes mais bem avaliados" works={topMovies} emptyText="Nenhum filme avaliado ainda." />
       <ShelfRow title="Jogos mais bem avaliados" works={topGames} emptyText="Nenhum jogo avaliado ainda." />
 
-      <div className="grid-2">
-        <section className="panel" aria-labelledby="friends-title">
-          <h2 id="friends-title">Últimas avaliações dos amigos</h2>
-          <ReviewList reviews={friendReviews} members={snapshot.members} emptyText="Os amigos ainda não avaliaram nada." />
-        </section>
-
-        <section className="panel" aria-labelledby="stats-title">
-          <h2 id="stats-title">Suas estatísticas</h2>
-          <div className="stat-grid">
-            <StatCard label="Avaliações" value={mine.reviewCount} />
-            <StatCard label="Sua média" value={mine.averageGiven.toFixed(1)} hint="de 5 estrelas" />
-            <StatCard label="Média do grupo" value={groupAverage.toFixed(1)} hint={`${snapshot.reviews.length} notas`} />
-            <StatCard label="Gênero favorito" value={mine.favouriteGenre ?? '—'} />
-          </div>
-        </section>
-      </div>
+      <section className="panel" aria-labelledby="friends-title">
+        <h2 id="friends-title">Últimas avaliações dos amigos</h2>
+        <ReviewList reviews={friendReviews} members={snapshot.members} emptyText="Os amigos ainda não avaliaram nada." />
+      </section>
     </div>
   )
 }

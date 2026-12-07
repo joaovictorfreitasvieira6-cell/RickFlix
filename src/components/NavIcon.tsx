@@ -5,6 +5,7 @@ const PATHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
+  sliders: 'M4 7h16M4 17h16M9 4v6M15 14v6',
 }
 
 export function NavIcon({ name }: { name: keyof typeof PATHS }) {
