@@ -7,6 +7,7 @@ import { CatalogProvider } from '../state/CatalogContext'
 import { useCatalog } from '../state/useCatalog'
 import { LocalCatalogRepository, STORAGE_FULL_MESSAGE } from '../services/repository'
 import { SEED_DATA } from '../data/seed'
+import { SignedIn } from '../test/signedInClient'
 
 function FullStorage() {
   return {
@@ -24,7 +25,8 @@ describe('storage failure banner', () => {
   it('shows a clear message when a change cannot be saved, and the page keeps working', async () => {
     const repository = new LocalCatalogRepository(FullStorage(), SEED_DATA)
     render(
-      <MemoryRouter initialEntries={['/']}>
+      <SignedIn>
+        <MemoryRouter initialEntries={['/']}>
         <CatalogProvider repository={repository} currentMemberId="me">
           <Routes>
             <Route element={<AppShell />}>
@@ -33,6 +35,7 @@ describe('storage failure banner', () => {
           </Routes>
         </CatalogProvider>
       </MemoryRouter>,
+      </SignedIn>
     )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 

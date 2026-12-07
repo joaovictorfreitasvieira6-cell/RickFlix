@@ -10,6 +10,7 @@ import { WorkSearchPanel } from '../components/WorkSearchPanel'
 import { WorkSearchError, type WorkSearchProvider } from './WorkSearchProvider'
 import type { WorkKind } from '../domain/types'
 import type { ExternalWorkResult } from '../domain/externalWork'
+import { SignedIn } from '../test/signedInClient'
 
 class MemoryStorage {
   private data = new Map<string, string>()
@@ -21,9 +22,11 @@ function renderApp(storage: MemoryStorage, provider: WorkSearchProvider = new Fa
   window.history.pushState({}, '', '/works/new')
   const repository = new LocalCatalogRepository(storage, SEED_DATA)
   return render(
-    <SearchProvider provider={provider}>
+    <SignedIn>
+      <SearchProvider provider={provider}>
       <App repository={repository} />
     </SearchProvider>,
+    </SignedIn>
   )
 }
 
@@ -71,9 +74,11 @@ describe('search and import flow', () => {
 describe('WorkSearchPanel states', () => {
   function panel(provider: WorkSearchProvider, onImport: (result: ExternalWorkResult) => void = () => {}) {
     return render(
-      <SearchProvider provider={provider}>
+      <SignedIn>
+        <SearchProvider provider={provider}>
         <WorkSearchPanel works={[]} onImport={onImport} />
       </SearchProvider>,
+      </SignedIn>
     )
   }
 

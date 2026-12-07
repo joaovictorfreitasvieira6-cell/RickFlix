@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:server": "npm --prefix server run dev",
+    "dev:all": "node scripts/dev-all.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

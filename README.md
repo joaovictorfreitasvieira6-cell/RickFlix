@@ -18,6 +18,21 @@ npm run lint    # oxlint
 npm test        # testes (Vitest, uma vez)
 ```
 
+## Rodar servidor e site juntos
+
+```bash
+npm install
+npm --prefix server install
+cp server/.env.example server/.env    # defina INVITE_CODE (veja server/README.md)
+npm run dev:all                        # site em http://localhost:5173, API em 127.0.0.1:3001
+```
+
+O site fala com a API pelo mesmo endereço (`/api`), por um proxy do Vite. Assim o cookie de
+sessão (SameSite=Strict) funciona sem expor o servidor.
+
+Login e cadastro usam o servidor (SQLite em `server/data/`). Catálogo, resenhas e listas ainda
+ficam no `localStorage` deste navegador: passar isso para o servidor é a próxima etapa.
+
 ## Estrutura
 
 ```

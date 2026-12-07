@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useCatalog } from '../state/useCatalog'
+import { SessionBox } from './SessionBox'
 
 const MENU = [
   { to: '/', label: 'Dashboard', end: true },
@@ -30,7 +31,8 @@ export function AppShell() {
             ))}
           </ul>
         </nav>
-        <p className="sidebar__footer muted">Dados de exemplo, salvos neste navegador.</p>
+        <SessionBox />
+        <p className="sidebar__footer muted">Catálogo e resenhas ficam neste navegador por enquanto (próxima etapa: servidor).</p>
       </aside>
       <main className="content">
         {storageError && <p className="msg msg--error" role="alert">{storageError}</p>}

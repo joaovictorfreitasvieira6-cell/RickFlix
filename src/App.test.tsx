@@ -7,6 +7,7 @@ import { SEED_DATA } from './data/seed'
 import { StarRating } from './components/StarRating'
 import { SearchProvider } from './search/SearchContext'
 import { FakeWorkSearchProvider } from './search/FakeWorkSearchProvider'
+import { SignedIn } from './test/signedInClient'
 
 class MemoryStorage {
   private data = new Map<string, string>()
@@ -18,9 +19,11 @@ function renderAt(path: string) {
   window.history.pushState({}, '', path)
   const repository = new LocalCatalogRepository(new MemoryStorage(), SEED_DATA)
   return render(
-    <SearchProvider provider={new FakeWorkSearchProvider()}>
+    <SignedIn>
+      <SearchProvider provider={new FakeWorkSearchProvider()}>
       <App repository={repository} />
     </SearchProvider>,
+    </SignedIn>
   )
 }
 
