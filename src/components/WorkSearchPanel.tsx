@@ -70,7 +70,7 @@ export function WorkSearchPanel({ works, onImport }: WorkSearchPanelProps) {
             const already = isAlreadyImported(works, result)
             return (
               <li key={`${result.source}:${result.externalId}`} className="search-results__item">
-                <WorkCover work={{ title: result.title, coverUrl: result.coverUrl }} />
+                <WorkCover work={{ id: result.externalId, kind: result.kind, title: result.title, year: result.year, genres: result.genres, synopsis: result.synopsis, coverUrl: result.coverUrl, createdBy: '' }} />
                 <div className="search-results__body">
                   <strong>{result.title}</strong>
                   <span className="muted">{result.year} · {result.kind === 'movie' ? 'Filme' : 'Jogo'}</span>

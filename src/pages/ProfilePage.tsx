@@ -1,29 +1,50 @@
+import { useState } from 'react'
 import { Link, NavLink, useParams } from 'react-router-dom'
 import { useCatalog } from '../state/useCatalog'
 import { memberStats, reviewsByMember } from '../domain/stats'
+import { hasManualTop, topWorksFor } from '../domain/profile'
+import type { ProfilePatch } from '../domain/types'
 import { StarRating } from '../components/StarRating'
 import { StatCard } from '../components/StatCard'
-import { bestRatedByMember, memberHistory } from './profileData'
+import { ProfileHeader } from '../components/ProfileHeader'
+import { ProfileEditor } from '../components/ProfileEditor'
+import { TopShowcase } from '../components/TopShowcase'
+import { STORAGE_FULL_MESSAGE } from '../services/repository'
+import { wallpaperStyle } from '../theme/theme'
+import { memberHistory } from './profileData'
 
 const TOP_LIMIT = 5
 
-/** Profile of one friend: statistics, best films and games, and the history of their ratings. */
+/** Profile of a friend: banner and picture, favourite films and games, statistics and rating history. */
 export function ProfilePage() {
   const { memberId = 'me' } = useParams()
-  const { snapshot } = useCatalog()
+  const { snapshot, currentMemberId, updateProfile } = useCatalog()
+  const [editing, setEditing] = useState(false)
   const member = snapshot.members.find((item) => item.id === memberId)
 
   if (!member) {
     return <div className="page"><p className="empty">Perfil não encontrado. <Link to="/profile">Voltar</Link></p></div>
   }
 
+  const isOwn = member.id === currentMemberId
   const stats = memberStats(reviewsByMember(snapshot.reviews, member.id), snapshot.works)
-  const bestMovies = bestRatedByMember(snapshot.works, snapshot.reviews, member.id, 'movie', TOP_LIMIT)
-  const bestGames = bestRatedByMember(snapshot.works, snapshot.reviews, member.id, 'game', TOP_LIMIT)
+  const topMovies = topWorksFor(member, snapshot.works, snapshot.reviews, 'movie').slice(0, TOP_LIMIT)
+  const topGames = topWorksFor(member, snapshot.works, snapshot.reviews, 'game').slice(0, TOP_LIMIT)
   const history = memberHistory(snapshot.works, snapshot.reviews, member.id)
 
+  function handleSave(patch: ProfilePatch): string | null {
+    try {
+      updateProfile(patch)
+      setEditing(false)
+      return null
+    } catch (caught) {
+      return caught instanceof Error ? caught.message : STORAGE_FULL_MESSAGE
+    }
+  }
+
   return (
-    <div className="page">
+    <div className={member.bannerUrl ? 'page page--wallpaper' : 'page'}>
+      {member.bannerUrl && <div className="profile-wallpaper" style={wallpaperStyle(member.bannerUrl)} aria-hidden="true" />}
       <nav className="member-picker" aria-label="Amigos">
         {snapshot.members.map((item) => (
           <NavLink key={item.id} to={`/profile/${item.id}`} className={({ isActive }) => (isActive ? 'chip chip--active' : 'chip')}>
@@ -32,10 +53,26 @@ export function ProfilePage() {
         ))}
       </nav>
 
-      <header className="page__header">
-        <h1>{member.name}</h1>
-        <p className="muted">@{member.handle}</p>
-      </header>
+      <ProfileHeader member={member} isOwn={isOwn} editing={editing} onToggleEdit={() => setEditing((open) => !open)} />
+
+      {isOwn && editing && (
+        <ProfileEditor member={member} works={snapshot.works} onSave={handleSave} onCancel={() => setEditing(false)} />
+      )}
+
+      <div className="grid-2">
+        <TopShowcase
+          title="Top filmes"
+          works={topMovies}
+          manual={hasManualTop(member, snapshot.works, 'movie')}
+          emptyText="Nenhum filme avaliado ainda."
+        />
+        <TopShowcase
+          title="Top jogos"
+          works={topGames}
+          manual={hasManualTop(member, snapshot.works, 'game')}
+          emptyText="Nenhum jogo avaliado ainda."
+        />
+      </div>
 
       <div className="stat-grid">
         <StatCard label="Avaliações" value={stats.reviewCount} />
@@ -43,17 +80,6 @@ export function ProfilePage() {
         <StatCard label="Filmes" value={stats.kindCounts.movie} />
         <StatCard label="Jogos" value={stats.kindCounts.game} />
         <StatCard label="Gênero favorito" value={stats.favouriteGenre ?? '—'} />
-      </div>
-
-      <div className="grid-2">
-        <section className="panel" aria-labelledby="best-movies">
-          <h2 id="best-movies">Melhores filmes</h2>
-          <RankedList items={bestMovies} emptyText="Nenhum filme avaliado." />
-        </section>
-        <section className="panel" aria-labelledby="best-games">
-          <h2 id="best-games">Melhores jogos</h2>
-          <RankedList items={bestGames} emptyText="Nenhum jogo avaliado." />
-        </section>
       </div>
 
       <section className="panel" aria-labelledby="history">
@@ -73,19 +99,5 @@ export function ProfilePage() {
           )}
       </section>
     </div>
-  )
-}
-
-function RankedList({ items, emptyText }: { items: ReturnType<typeof bestRatedByMember>; emptyText: string }) {
-  if (items.length === 0) return <p className="empty">{emptyText}</p>
-  return (
-    <ol className="ranked">
-      {items.map(({ work, rating }) => (
-        <li key={work.id}>
-          <Link to={`/works/${work.id}`}>{work.title}</Link>
-          <StarRating value={rating} label={`Nota para ${work.title}`} />
-        </li>
-      ))}
-    </ol>
   )
 }

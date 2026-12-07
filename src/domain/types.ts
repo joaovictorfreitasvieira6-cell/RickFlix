@@ -21,12 +21,23 @@ export interface Work {
 /** External catalogs that can supply works. */
 export type ExternalSource = 'tmdb' | 'rawg'
 
-/** A person in the group. */
+/** A person in the group. Profile fields are optional so older saved data still loads. */
 export interface Member {
   id: string
   name: string
   handle: string
+  /** Profile picture as a data URL or image URL. Empty means the initials placeholder. */
+  avatarUrl?: string
+  /** Wide banner shown at the top of the profile, like a game-platform profile. */
+  bannerUrl?: string
+  /** Ranked favourite films (best first). Empty means the app falls back to the best rated films. */
+  topMovieIds?: string[]
+  /** Ranked favourite games (best first). Empty means the app falls back to the best rated games. */
+  topGameIds?: string[]
 }
+
+/** Fields a member can change on their own profile. */
+export type ProfilePatch = Partial<Pick<Member, 'name' | 'avatarUrl' | 'bannerUrl' | 'topMovieIds' | 'topGameIds'>>
 
 /** A rating (1 to 5 stars) and an optional written review. */
 export interface Review {

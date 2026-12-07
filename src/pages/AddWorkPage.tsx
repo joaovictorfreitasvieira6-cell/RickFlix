@@ -13,10 +13,15 @@ export function AddWorkPage() {
   const navigate = useNavigate()
   const [currentYear] = useState(() => new Date().getFullYear())
   const [notice, setNotice] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   function handleSubmit(draft: WorkDraft) {
-    const created = addWork(draft)
-    navigate(`/works/${created.id}`)
+    try {
+      const created = addWork(draft)
+      navigate(`/works/${created.id}`)
+    } catch (caught) {
+      setSaveError(caught instanceof Error ? caught.message : 'Não foi possível salvar.')
+    }
   }
 
   function handleImport(result: ExternalWorkResult) {
@@ -38,7 +43,7 @@ export function AddWorkPage() {
       <WorkSearchPanel works={snapshot.works} onImport={handleImport} />
       <section className="panel">
         <h2>Cadastrar manualmente</h2>
-        <WorkForm currentYear={currentYear} onSubmit={handleSubmit} />
+        <WorkForm currentYear={currentYear} onSubmit={handleSubmit} submitError={saveError} />
       </section>
     </div>
   )

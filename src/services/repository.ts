@@ -1,4 +1,4 @@
-import type { CatalogSnapshot, Member, Review, WatchEntry, Work } from '../domain/types'
+import type { CatalogSnapshot, Member, ProfilePatch, Review, WatchEntry, Work } from '../domain/types'
 import { sanitizeSnapshot } from './snapshotGuard'
 import { isAlreadyImported } from '../domain/externalWork'
 
@@ -17,6 +17,7 @@ export interface CatalogRepository {
   removeWatchEntry(entryId: string): void
   getMember(memberId: string): Member | undefined
   lastSaveFailed(): boolean
+  updateMember(memberId: string, patch: ProfilePatch): Member | undefined
 }
 
 /** Minimal storage contract, so tests can pass an in-memory object instead of the browser's localStorage. */
@@ -117,6 +118,15 @@ export class LocalCatalogRepository implements CatalogRepository {
 
   getMember(memberId: string): Member | undefined {
     return this.snapshot.members.find((member) => member.id === memberId)
+  }
+
+  /** Changes profile fields of one member. Unknown members are ignored. */
+  updateMember(memberId: string, patch: ProfilePatch): Member | undefined {
+    const member = this.snapshot.members.find((item) => item.id === memberId)
+    if (!member) return undefined
+    Object.assign(member, patch)
+    this.persist()
+    return { ...member }
   }
 
   /** Saves the snapshot. A failure (for example a full quota) is recorded, and the in-memory data is kept. */

@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { Review, WatchEntry, Work, CatalogSnapshot } from '../domain/types'
+import type { CatalogSnapshot, Member, ProfilePatch, Review, WatchEntry, Work } from '../domain/types'
 
 export interface CatalogContextValue {
   snapshot: CatalogSnapshot
@@ -12,6 +12,7 @@ export interface CatalogContextValue {
   addToWatchlist: (workId: string) => WatchEntry
   setWatchStatus: (entryId: string, status: WatchEntry['status']) => void
   removeFromWatchlist: (entryId: string) => void
+  updateProfile: (patch: ProfilePatch) => Member | undefined
 }
 
 /** React context holding the catalog state and its actions. Read it through useCatalog. */

@@ -1,6 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useCatalog } from '../state/useCatalog'
 import { SessionBox } from './SessionBox'
+import { useTheme } from '../theme/useTheme'
+import { THEMES, THEME_LABELS } from '../theme/theme'
 
 const MENU = [
   { to: '/', label: 'Dashboard', end: true },
@@ -10,9 +12,10 @@ const MENU = [
   { to: '/my-list', label: 'Minha Dimensão' },
 ]
 
-/** Fixed sidebar with the menu, and the page content on the right. Layout follows the reference. */
+/** Fixed sidebar with the menu and the colour mode switch, and the page content on the right. */
 export function AppShell() {
   const { storageError } = useCatalog()
+  const [theme, setTheme] = useTheme()
   return (
     <div className="app-shell">
       <aside className="sidebar" aria-label="Menu principal">
@@ -31,6 +34,13 @@ export function AppShell() {
             ))}
           </ul>
         </nav>
+        <div className="theme-switch" role="group" aria-label="Modo de cor">
+          {THEMES.map((mode) => (
+            <button key={mode} type="button" className="theme-switch__option" aria-pressed={theme === mode} onClick={() => setTheme(mode)}>
+              {THEME_LABELS[mode]}
+            </button>
+          ))}
+        </div>
         <SessionBox />
         <p className="sidebar__footer muted">Catálogo e resenhas ficam neste navegador por enquanto (próxima etapa: servidor).</p>
       </aside>

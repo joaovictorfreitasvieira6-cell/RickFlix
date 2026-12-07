@@ -54,6 +54,12 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
     refresh()
   }, [repository, refresh])
 
+  const updateProfile = useCallback<CatalogContextValue['updateProfile']>((patch) => {
+    const updated = repository.updateMember(currentMemberId, patch)
+    refresh()
+    return updated
+  }, [repository, currentMemberId, refresh])
+
   const value = useMemo<CatalogContextValue>(() => ({
     snapshot,
     currentMemberId,
@@ -64,7 +70,8 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
     addToWatchlist,
     setWatchStatus,
     removeFromWatchlist,
-  }), [snapshot, currentMemberId, storageError, addWork, importWork, addReview, addToWatchlist, setWatchStatus, removeFromWatchlist])
+    updateProfile,
+  }), [snapshot, currentMemberId, storageError, addWork, importWork, addReview, addToWatchlist, setWatchStatus, removeFromWatchlist, updateProfile])
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>
 }

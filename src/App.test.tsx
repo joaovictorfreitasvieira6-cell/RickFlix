@@ -157,3 +157,31 @@ describe('star rating', () => {
     expect(screen.getByRole('img', { name: 'Média: 4 de 5' })).toBeInTheDocument()
   })
 })
+
+describe('profile editing', () => {
+  it('lets the owner pick a ranked top film and shows it first in the showcase', async () => {
+    renderAt('/profile')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await user.click(screen.getByRole('checkbox', { name: /Crepúsculo Neon/ }))
+    await user.click(screen.getByRole('checkbox', { name: /Interestelar/ }))
+    await user.click(screen.getByRole('button', { name: 'Salvar perfil' }))
+
+    const showcase = screen.getByRole('region', { name: 'Top filmes' })
+    const items = within(showcase).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Crepúsculo Neon')
+    expect(items[1]).toHaveTextContent('Interestelar')
+    expect(within(showcase).getByText('Escolhidos pelo membro')).toBeInTheDocument()
+  })
+
+  it('does not offer editing on another member\'s profile', () => {
+    renderAt('/profile/ana')
+    expect(screen.queryByRole('button', { name: 'Editar perfil' })).not.toBeInTheDocument()
+  })
+
+  it('shows the automatic top when the owner has not picked any film', () => {
+    renderAt('/profile')
+    const showcase = screen.getByRole('region', { name: 'Top filmes' })
+    expect(within(showcase).getByText('Automático: melhores notas')).toBeInTheDocument()
+  })
+})

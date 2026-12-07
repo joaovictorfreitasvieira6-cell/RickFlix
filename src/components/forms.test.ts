@@ -54,6 +54,11 @@ describe('validateWorkDraft', () => {
     const long = 'https://exemplo.com/' + 'a'.repeat(2100)
     expect(validateWorkDraft({ ...validDraft, coverUrl: long }, currentYear)).toMatch(/longo demais/)
   })
+
+  it('accepts uploaded images and refuses non-image data', () => {
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'data:image/jpeg;base64,/9j/AAA' }, currentYear, false)).toBeNull()
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'data:text/html;base64,PGgxPg==' }, currentYear, false)).toMatch(/imagem/)
+  })
 })
 
 describe('parseGenres', () => {

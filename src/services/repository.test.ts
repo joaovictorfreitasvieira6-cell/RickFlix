@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { LocalCatalogRepository, STORAGE_KEY } from './repository'
+import { LocalCatalogRepository, STORAGE_FULL_MESSAGE, STORAGE_KEY } from './repository'
 import { SEED_DATA } from '../data/seed'
 
 class MemoryStorage {
@@ -178,5 +178,32 @@ describe('tampered storage', () => {
     storage.setItem(STORAGE_KEY, JSON.stringify(data))
     const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
     expect(repo.load().works[0].coverUrl).toBe('')
+  })
+})
+
+describe('profile updates', () => {
+  it('saves profile fields for a member and keeps the rest unchanged', () => {
+    const storage = new MemoryStorage()
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    const updated = repo.updateMember('me', { name: 'Eu', topMovieIds: ['interstellar'], avatarUrl: 'data:image/jpeg;base64,AAA' })
+    expect(updated).toMatchObject({ name: 'Eu', topMovieIds: ['interstellar'] })
+    const reopened = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(reopened.getMember('me')).toMatchObject({ name: 'Eu', avatarUrl: 'data:image/jpeg;base64,AAA', handle: 'voce' })
+  })
+
+  it('ignores unknown members', () => {
+    const repo = new LocalCatalogRepository(new MemoryStorage(), SEED_DATA, clock)
+    expect(repo.updateMember('ninguem', { name: 'x' })).toBeUndefined()
+  })
+
+  it('reports a clear error when the browser storage is full', () => {
+    const full = {
+      getItem: () => null,
+      setItem: () => { throw new Error('QuotaExceededError') },
+    }
+    const repo = new LocalCatalogRepository(full, SEED_DATA, clock)
+    expect(repo.updateMember('me', { name: 'x' })?.name).toBe('x')
+    expect(repo.lastSaveFailed()).toBe(true)
+    expect(STORAGE_FULL_MESSAGE).toMatch(/espaço cheio/)
   })
 })
