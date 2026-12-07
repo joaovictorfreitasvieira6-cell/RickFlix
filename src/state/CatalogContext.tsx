@@ -2,6 +2,8 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { STORAGE_FULL_MESSAGE, type CatalogRepository } from '../services/repository'
 import type { CatalogSnapshot } from '../domain/types'
 import { CatalogContext, type CatalogContextValue } from './catalogStore'
+import { useSession } from '../auth/useSession'
+import { withSignedInName } from './memberIdentity'
 
 
 interface CatalogProviderProps {
@@ -12,7 +14,10 @@ interface CatalogProviderProps {
 
 /** Holds the catalog snapshot in React state and refreshes it after each write through the repository. */
 export function CatalogProvider({ repository, currentMemberId, children }: CatalogProviderProps) {
-  const [snapshot, setSnapshot] = useState<CatalogSnapshot>(() => repository.load())
+  const [rawSnapshot, setSnapshot] = useState<CatalogSnapshot>(() => repository.load())
+  const { member: signedIn } = useSession()
+  // The sample member "me" shows the real signed-in name. Stored data is not changed.
+  const snapshot = useMemo(() => withSignedInName(rawSnapshot, signedIn), [rawSnapshot, signedIn])
   const [storageError, setStorageError] = useState<string | null>(null)
 
   const refresh = useCallback(() => {

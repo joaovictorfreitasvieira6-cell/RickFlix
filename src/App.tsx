@@ -11,6 +11,7 @@ import { AddWorkPage } from './pages/AddWorkPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RequireAuth } from './auth/RequireAuth'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 export const CURRENT_MEMBER_ID = 'me'
 
@@ -34,6 +35,7 @@ export function App({ repository }: AppProps) {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/:memberId" element={<ProfilePage />} />
             <Route path="my-list" element={<WatchlistPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -3,7 +3,7 @@ export const THEMES = ['black', 'gold', 'light'] as const
 
 export type Theme = (typeof THEMES)[number]
 
-export const DEFAULT_THEME: Theme = 'gold'
+export const DEFAULT_THEME: Theme = 'black'
 
 export const THEME_STORAGE_KEY = 'rickflix.theme'
 

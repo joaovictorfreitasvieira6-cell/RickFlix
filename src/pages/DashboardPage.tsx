@@ -1,35 +1,39 @@
-import { useState } from 'react'
 import { useCatalog } from '../state/useCatalog'
-import { averageRating, memberStats, reviewsByMember } from '../domain/stats'
-import { CoverCarousel } from '../components/CoverCarousel'
-import { DetailPanel } from '../components/DetailPanel'
+import { averageForWork, averageRating, memberStats, reviewsByMember, reviewsForWork, topRatedWorks } from '../domain/stats'
+import { FeaturedWork } from '../components/FeaturedWork'
+import { ShelfRow } from '../components/ShelfRow'
 import { ReviewList } from '../components/ReviewList'
 import { StatCard } from '../components/StatCard'
 import { RECENT_WORKS_LIMIT, latestFriendReviews, recentWorks } from './dashboardData'
 
-/** Home: recent works with a detail panel, latest reviews from friends, and personal statistics. */
+const SHELF_LIMIT = 12
+
+/** Home: one featured work, shelves of recent and best-rated works, friends' latest reviews, and personal stats. */
 export function DashboardPage() {
   const { snapshot, currentMemberId } = useCatalog()
-  const works = recentWorks(snapshot.works, snapshot.reviews, RECENT_WORKS_LIMIT)
-  const [selectedId, setSelectedId] = useState<string | null>(works[0]?.id ?? null)
-  const selected = works.find((work) => work.id === selectedId) ?? works[0]
+  const recent = recentWorks(snapshot.works, snapshot.reviews, RECENT_WORKS_LIMIT)
+  const featured = recent[0]
+  const topMovies = topRatedWorks(snapshot.works, snapshot.reviews, 'movie', SHELF_LIMIT)
+  const topGames = topRatedWorks(snapshot.works, snapshot.reviews, 'game', SHELF_LIMIT)
+  const friendReviews = latestFriendReviews(snapshot.reviews, currentMemberId, 5)
 
   const mine = memberStats(reviewsByMember(snapshot.reviews, currentMemberId), snapshot.works)
   const groupAverage = averageRating(snapshot.reviews)
-  const friendReviews = latestFriendReviews(snapshot.reviews, currentMemberId, 5)
 
   return (
-    <div className="page">
+    <div className="page dashboard">
       <header className="page__header">
-        <h1>Dashboard</h1>
-        <p className="muted">Filmes e jogos recentes, e o que o grupo está achando.</p>
+        <h1>Painel</h1>
+        <p className="muted">O que o grupo está assistindo e jogando.</p>
       </header>
 
-      <section aria-labelledby="recent-title">
-        <h2 id="recent-title" className="visually-hidden">Obras recentes</h2>
-        <CoverCarousel works={works} selectedId={selected?.id ?? null} onSelect={setSelectedId} />
-        {selected && <DetailPanel work={selected} reviews={snapshot.reviews} currentMemberId={currentMemberId} />}
-      </section>
+      {featured
+        ? <FeaturedWork work={featured} averageRating={averageForWork(snapshot.reviews, featured.id)} reviewCount={reviewsForWork(snapshot.reviews, featured.id).length} />
+        : <p className="empty">Nenhuma obra cadastrada ainda.</p>}
+
+      <ShelfRow title="Adicionadas recentemente" works={recent.slice(1)} emptyText="Nenhuma outra obra ainda." />
+      <ShelfRow title="Filmes mais bem avaliados" works={topMovies} emptyText="Nenhum filme avaliado ainda." />
+      <ShelfRow title="Jogos mais bem avaliados" works={topGames} emptyText="Nenhum jogo avaliado ainda." />
 
       <div className="grid-2">
         <section className="panel" aria-labelledby="friends-title">

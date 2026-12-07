@@ -35,14 +35,14 @@ describe('navigation', () => {
   it('shows the five sections in the sidebar', () => {
     renderAt('/')
     const menu = screen.getByRole('navigation')
-    for (const label of ['Dashboard', 'Explorar', 'Cadastrar obra', 'Perfil', 'Minha Dimensão']) {
+    for (const label of ['Painel', 'Explorar', 'Cadastrar obra', 'Perfil', 'Minha Dimensão']) {
       expect(within(menu).getByRole('link', { name: label })).toBeInTheDocument()
     }
   })
 
   it('shows the dashboard statistics and the friends\' reviews', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Painel' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Suas estatísticas' })).toBeInTheDocument()
     expect(screen.getByText('Ana Lima')).toBeInTheDocument()
   })

@@ -1,17 +1,16 @@
 import type { Work } from '../domain/types'
 import { hashString, monogramFor, motifFor, rays } from './engravingMotif'
+import { paletteFor } from './coverPalette'
 
 interface EngravingCoverProps {
   work: Work
   className?: string
 }
 
-const PAPER = '#d9c7a0'
-const GOLD = '#b8924a'
-const GROUND = '#2a2016'
 
 /** The engraved central motif: a rising sun over hills, an arch with columns, or a compass rose. */
-function Motif({ motif, hatchId }: { motif: number; hatchId: string }) {
+function Motif({ motif, hatchId, paper }: { motif: number; hatchId: string; paper: string }) {
+  const PAPER = paper
   if (motif === 0) {
     return (
       <g>
@@ -56,6 +55,10 @@ function Motif({ motif, hatchId }: { motif: number; hatchId: string }) {
  */
 export function EngravingCover({ work, className = '' }: EngravingCoverProps) {
   const hatchId = `hatch-${hashString(work.id).toString(36)}`
+  const palette = paletteFor(work.id)
+  const PAPER = palette.line
+  const GOLD = palette.accent
+  const GROUND = palette.ground
   const kindLabel = work.kind === 'movie' ? 'FILME' : 'JOGO'
   return (
     <svg
@@ -73,7 +76,7 @@ export function EngravingCover({ work, className = '' }: EngravingCoverProps) {
       <rect width="200" height="300" fill={`url(#${hatchId})`} opacity="0.12" />
       <rect x="8" y="8" width="184" height="284" fill="none" stroke={GOLD} strokeWidth="1.5" />
       <rect x="14" y="14" width="172" height="272" fill="none" stroke={GOLD} strokeWidth="0.6" opacity="0.7" />
-      <Motif motif={motifFor(work.id)} hatchId={hatchId} />
+      <Motif motif={motifFor(work.id)} hatchId={hatchId} paper={palette.line} />
       <line x1="40" x2="160" y1="236" y2="236" stroke={GOLD} strokeWidth="0.8" />
       <text x="100" y="268" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="40" fill={PAPER}>
         {monogramFor(work.title)}

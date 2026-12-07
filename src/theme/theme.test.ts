@@ -9,7 +9,7 @@ describe('parseTheme', () => {
   it('falls back to the default for unknown or missing values', () => {
     expect(parseTheme(null)).toBe(DEFAULT_THEME)
     expect(parseTheme('neon')).toBe(DEFAULT_THEME)
-    expect(parseTheme(undefined)).toBe('gold')
+    expect(parseTheme(undefined)).toBe('black')
   })
 })
 

@@ -1,15 +1,16 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useCatalog } from '../state/useCatalog'
 import { SessionBox } from './SessionBox'
+import { NavIcon } from './NavIcon'
 import { useTheme } from '../theme/useTheme'
 import { THEMES, THEME_LABELS } from '../theme/theme'
 
 const MENU = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/explore', label: 'Explorar' },
-  { to: '/works/new', label: 'Cadastrar obra' },
-  { to: '/profile', label: 'Perfil' },
-  { to: '/my-list', label: 'Minha Dimensão' },
+  { to: '/', label: 'Painel', end: true, icon: 'home' as const },
+  { to: '/explore', label: 'Explorar', icon: 'search' as const },
+  { to: '/works/new', label: 'Cadastrar obra', icon: 'plus' as const },
+  { to: '/profile', label: 'Perfil', icon: 'user' as const },
+  { to: '/my-list', label: 'Minha Dimensão', icon: 'bookmark' as const },
 ]
 
 /** Fixed sidebar with the menu and the colour mode switch, and the page content on the right. */
@@ -28,7 +29,8 @@ export function AppShell() {
             {MENU.map((item) => (
               <li key={item.to}>
                 <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')}>
-                  {item.label}
+                  <NavIcon name={item.icon} />
+                  <span>{item.label}</span>
                 </NavLink>
               </li>
             ))}
