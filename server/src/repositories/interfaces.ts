@@ -1,12 +1,4 @@
-import type {
-  Member,
-  Review,
-  WatchEntry,
-  WatchStatus,
-  Work,
-  WorkKind,
-  WorkSource,
-} from '../domain/types.js'
+import type { Member, Review, WatchEntry, WatchStatus, Work, WorkKind, WorkSource } from '../domain/types.js'
 
 export interface MemberWithPassword extends Member {
   passwordHash: string

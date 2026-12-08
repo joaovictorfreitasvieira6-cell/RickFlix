@@ -39,7 +39,11 @@ export function AddWorkPage() {
         <h1>Cadastrar obra</h1>
         <p className="muted">Busque para importar com capa e dados, ou preencha o formulário.</p>
       </header>
-      {notice && <p className="msg" role="status">{notice}</p>}
+      {notice && (
+        <p className="msg" role="status">
+          {notice}
+        </p>
+      )}
       <WorkSearchPanel works={snapshot.works} onImport={handleImport} />
       <section className="panel">
         <h2>Cadastrar manualmente</h2>

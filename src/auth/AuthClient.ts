@@ -47,7 +47,10 @@ export class AuthClient {
       response = await this.fetchImpl(`${this.baseUrl}/api${path}`, {
         method,
         credentials: 'include',
-        headers: body === undefined ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers:
+          body === undefined
+            ? { Accept: 'application/json' }
+            : { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
       })
     } catch {
@@ -59,7 +62,11 @@ export class AuthClient {
     const json: unknown = await response.json().catch(() => null)
     if (!response.ok) {
       const error = (json as { error?: { code?: string; message?: string } } | null)?.error
-      throw new AuthError(messageForCode(error?.code, 'Não foi possível concluir. Tente de novo.'), error?.code ?? 'UNKNOWN', response.status)
+      throw new AuthError(
+        messageForCode(error?.code, 'Não foi possível concluir. Tente de novo.'),
+        error?.code ?? 'UNKNOWN',
+        response.status,
+      )
     }
     return json as T
   }

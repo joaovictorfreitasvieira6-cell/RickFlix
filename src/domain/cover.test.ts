@@ -73,7 +73,9 @@ describe('size limits', () => {
 
 describe('coverProblem messages', () => {
   it('explains an unsafe address in Portuguese', () => {
-    expect(coverProblem('javascript:alert(1)', PROD)).toBe('A capa deve ser uma imagem enviada ou um endereço https://.')
+    expect(coverProblem('javascript:alert(1)', PROD)).toBe(
+      'A capa deve ser uma imagem enviada ou um endereço https://.',
+    )
   })
 
   it('returns null for a safe cover', () => {

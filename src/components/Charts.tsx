@@ -35,7 +35,9 @@ export function RatingDistribution({ counts }: DistributionProps) {
         return (
           <li key={stars} className="distribution__row">
             <span>{stars}★</span>
-            <div className="distribution__track"><div className="distribution__fill" style={{ width: `${percent}%` }} /></div>
+            <div className="distribution__track">
+              <div className="distribution__fill" style={{ width: `${percent}%` }} />
+            </div>
             <span className="muted">{count}</span>
           </li>
         )

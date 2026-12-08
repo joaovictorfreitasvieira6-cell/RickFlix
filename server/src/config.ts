@@ -16,10 +16,7 @@ function isNarrowProxyRange(entry: string): boolean {
 }
 
 /** Treats empty strings from .env files as "not set". */
-const optionalSecret = z.preprocess(
-  (value) => (value === '' ? undefined : value),
-  z.string().min(1).optional(),
-)
+const optionalSecret = z.preprocess((value) => (value === '' ? undefined : value), z.string().min(1).optional())
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -28,7 +25,12 @@ const envSchema = z.object({
   CORS_ORIGIN: z.url().default('http://localhost:5173'),
   DATABASE_PATH: z.string().min(1).default('./data/rickflix.db'),
   INVITE_CODE: z.string().min(12, 'INVITE_CODE must have at least 12 characters'),
-  SESSION_TTL_HOURS: z.coerce.number().int().positive().max(24 * 90).default(168),
+  SESSION_TTL_HOURS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(24 * 90)
+    .default(168),
   TRUST_PROXY: z
     .string()
     .trim()

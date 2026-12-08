@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { REVIEW_TEXT_MAX_LENGTH, parseGenres, validateReview, validateWorkDraft, type WorkDraft } from '../domain/validation'
+import {
+  REVIEW_TEXT_MAX_LENGTH,
+  parseGenres,
+  validateReview,
+  validateWorkDraft,
+  type WorkDraft,
+} from '../domain/validation'
 
 const validDraft: WorkDraft = {
-  kind: 'movie', title: 'Filme', year: 2020, genres: ['Drama'], synopsis: '', coverUrl: '',
+  kind: 'movie',
+  title: 'Filme',
+  year: 2020,
+  genres: ['Drama'],
+  synopsis: '',
+  coverUrl: '',
 }
 
 describe('validateReview', () => {
@@ -41,13 +52,19 @@ describe('validateWorkDraft', () => {
 
   it('only accepts https cover URLs in production mode', () => {
     expect(validateWorkDraft({ ...validDraft, coverUrl: 'javascript:alert(1)' }, currentYear, false)).toMatch(/https/)
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://localhost:5173/a.png' }, currentYear, false)).toMatch(/https/)
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'https://exemplo.com/capa.jpg' }, currentYear, false)).toBeNull()
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://localhost:5173/a.png' }, currentYear, false)).toMatch(
+      /https/,
+    )
+    expect(
+      validateWorkDraft({ ...validDraft, coverUrl: 'https://exemplo.com/capa.jpg' }, currentYear, false),
+    ).toBeNull()
   })
 
   it('accepts localhost http only in development mode', () => {
     expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://localhost:5173/a.png' }, currentYear, true)).toBeNull()
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://exemplo.com/a.png' }, currentYear, true)).toMatch(/https/)
+    expect(validateWorkDraft({ ...validDraft, coverUrl: 'http://exemplo.com/a.png' }, currentYear, true)).toMatch(
+      /https/,
+    )
   })
 
   it('reports an over-long cover link in Portuguese', () => {
@@ -56,8 +73,12 @@ describe('validateWorkDraft', () => {
   })
 
   it('accepts uploaded images and refuses non-image data', () => {
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'data:image/jpeg;base64,/9j/AAA' }, currentYear, false)).toBeNull()
-    expect(validateWorkDraft({ ...validDraft, coverUrl: 'data:text/html;base64,PGgxPg==' }, currentYear, false)).toMatch(/imagem/)
+    expect(
+      validateWorkDraft({ ...validDraft, coverUrl: 'data:image/jpeg;base64,/9j/AAA' }, currentYear, false),
+    ).toBeNull()
+    expect(
+      validateWorkDraft({ ...validDraft, coverUrl: 'data:text/html;base64,PGgxPg==' }, currentYear, false),
+    ).toMatch(/imagem/)
   })
 })
 

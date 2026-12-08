@@ -30,12 +30,19 @@ export function RegisterPage() {
     <div className="auth-page">
       <AuthShowcase />
       <section className="auth-card" aria-labelledby="register-title">
-        <p className="auth-card__brand"><span className="brand__portal" aria-hidden="true" /> RickFlix</p>
+        <p className="auth-card__brand">
+          <span className="brand__portal" aria-hidden="true" /> RickFlix
+        </p>
         <h1 id="register-title">Criar conta</h1>
         <form className="auth-form" onSubmit={handleSubmit} aria-label="Criar conta">
           <label className="field">
             <span>Código de convite</span>
-            <input value={inviteCode} onChange={(event) => setInviteCode(event.target.value)} autoComplete="off" spellCheck={false} />
+            <input
+              value={inviteCode}
+              onChange={(event) => setInviteCode(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
           </label>
           <label className="field">
             <span>Seu nome</span>
@@ -43,18 +50,35 @@ export function RegisterPage() {
           </label>
           <label className="field">
             <span>Usuário</span>
-            <input value={handle} onChange={(event) => setHandle(event.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} />
+            <input
+              value={handle}
+              onChange={(event) => setHandle(event.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+            />
           </label>
           <label className="field">
             <span>Senha (mínimo {MIN_PASSWORD_LENGTH} caracteres)</span>
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
+            />
           </label>
-          {(problem || error) && <p className="form__error" role="alert">{problem ?? error}</p>}
+          {(problem || error) && (
+            <p className="form__error" role="alert">
+              {problem ?? error}
+            </p>
+          )}
           <button type="submit" className="button button--primary" disabled={busy}>
             {busy ? 'Criando conta…' : 'Criar conta'}
           </button>
         </form>
-        <p className="auth-card__switch">Já tem conta? <Link to="/entrar">Entrar</Link></p>
+        <p className="auth-card__switch">
+          Já tem conta? <Link to="/entrar">Entrar</Link>
+        </p>
       </section>
     </div>
   )

@@ -18,7 +18,8 @@ export function SessionProvider({ client, children }: SessionProviderProps) {
 
   useEffect(() => {
     let active = true
-    client.currentMember()
+    client
+      .currentMember()
       .then((found) => {
         if (!active) return
         setMember(found)
@@ -29,7 +30,9 @@ export function SessionProvider({ client, children }: SessionProviderProps) {
         setStatus(caught instanceof AuthError && caught.code === 'NETWORK' ? 'server-off' : 'signed-out')
         setError(caught instanceof Error ? caught.message : SERVER_OFF_MESSAGE)
       })
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [client])
 
   /** Runs one auth action. Returns true on success; on failure stores the message for the form. */

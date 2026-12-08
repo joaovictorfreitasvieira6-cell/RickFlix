@@ -11,7 +11,9 @@ describe('withSignedInName', () => {
 
   it('leaves the other sample friends unchanged', () => {
     const named = withSignedInName(SEED_DATA, { id: 'x', name: 'Ana Real', handle: 'ana.real' })
-    expect(named.members.find((member) => member.id === 'ana')).toEqual(SEED_DATA.members.find((member) => member.id === 'ana'))
+    expect(named.members.find((member) => member.id === 'ana')).toEqual(
+      SEED_DATA.members.find((member) => member.id === 'ana'),
+    )
   })
 
   it('returns the snapshot unchanged when nobody is signed in', () => {

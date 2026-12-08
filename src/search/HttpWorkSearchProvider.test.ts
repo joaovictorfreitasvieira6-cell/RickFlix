@@ -3,8 +3,14 @@ import { HttpWorkSearchProvider, baseUrlFromEnv, isExternalWorkResult, type Fetc
 import { WorkSearchError } from './WorkSearchProvider'
 
 const validItem = {
-  source: 'tmdb', externalId: '603', kind: 'movie', title: 'Matrix', year: 1999,
-  genres: ['Ação'], synopsis: 'x', coverUrl: '',
+  source: 'tmdb',
+  externalId: '603',
+  kind: 'movie',
+  title: 'Matrix',
+  year: 1999,
+  genres: ['Ação'],
+  synopsis: 'x',
+  coverUrl: '',
 }
 
 function fakeFetch(body: unknown, init: { ok?: boolean; status?: number } = {}) {
@@ -23,7 +29,10 @@ describe('HttpWorkSearchProvider', () => {
   })
 
   it('returns only well-formed results and drops malformed items', async () => {
-    const provider = new HttpWorkSearchProvider('', fakeFetch([validItem, { title: 'sem id' }, null, 'x']) as unknown as FetchLike)
+    const provider = new HttpWorkSearchProvider(
+      '',
+      fakeFetch([validItem, { title: 'sem id' }, null, 'x']) as unknown as FetchLike,
+    )
     const results = await provider.search('movie', 'matrix')
     expect(results).toHaveLength(1)
     expect(results[0].title).toBe('Matrix')
@@ -41,7 +50,9 @@ describe('HttpWorkSearchProvider', () => {
   })
 
   it('throws a WorkSearchError when the network fails', async () => {
-    const failing = (async () => { throw new TypeError('Failed to fetch') }) as unknown as FetchLike
+    const failing = (async () => {
+      throw new TypeError('Failed to fetch')
+    }) as unknown as FetchLike
     const provider = new HttpWorkSearchProvider('', failing)
     await expect(provider.search('movie', 'x')).rejects.toThrow('Não foi possível falar com o servidor')
   })

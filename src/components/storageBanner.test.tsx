@@ -12,13 +12,19 @@ import { SignedIn } from '../test/signedInClient'
 function FullStorage() {
   return {
     getItem: () => null,
-    setItem: () => { throw new Error('QuotaExceededError') },
+    setItem: () => {
+      throw new Error('QuotaExceededError')
+    },
   }
 }
 
 function AddToListButton() {
   const { addToWatchlist } = useCatalog()
-  return <button type="button" onClick={() => addToWatchlist('hades')}>Adicionar</button>
+  return (
+    <button type="button" onClick={() => addToWatchlist('hades')}>
+      Adicionar
+    </button>
+  )
 }
 
 describe('storage failure banner', () => {
@@ -27,15 +33,16 @@ describe('storage failure banner', () => {
     render(
       <SignedIn>
         <MemoryRouter initialEntries={['/']}>
-        <CatalogProvider repository={repository} currentMemberId="me">
-          <Routes>
-            <Route element={<AppShell />}>
-              <Route index element={<AddToListButton />} />
-            </Route>
-          </Routes>
-        </CatalogProvider>
-      </MemoryRouter>,
-      </SignedIn>
+          <CatalogProvider repository={repository} currentMemberId="me">
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route index element={<AddToListButton />} />
+              </Route>
+            </Routes>
+          </CatalogProvider>
+        </MemoryRouter>
+        ,
+      </SignedIn>,
     )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 

@@ -23,7 +23,13 @@ export function ProfilePage() {
   const member = snapshot.members.find((item) => item.id === memberId)
 
   if (!member) {
-    return <div className="page"><p className="empty">Perfil não encontrado. <Link to="/profile">Voltar</Link></p></div>
+    return (
+      <div className="page">
+        <p className="empty">
+          Perfil não encontrado. <Link to="/profile">Voltar</Link>
+        </p>
+      </div>
+    )
   }
 
   const isOwn = member.id === currentMemberId
@@ -44,10 +50,16 @@ export function ProfilePage() {
 
   return (
     <div className={member.bannerUrl ? 'page page--wallpaper' : 'page'}>
-      {member.bannerUrl && <div className="profile-wallpaper" style={wallpaperStyle(member.bannerUrl)} aria-hidden="true" />}
+      {member.bannerUrl && (
+        <div className="profile-wallpaper" style={wallpaperStyle(member.bannerUrl)} aria-hidden="true" />
+      )}
       <nav className="member-picker" aria-label="Amigos">
         {snapshot.members.map((item) => (
-          <NavLink key={item.id} to={`/profile/${item.id}`} className={({ isActive }) => (isActive ? 'chip chip--active' : 'chip')}>
+          <NavLink
+            key={item.id}
+            to={`/profile/${item.id}`}
+            className={({ isActive }) => (isActive ? 'chip chip--active' : 'chip')}
+          >
             {item.name}
           </NavLink>
         ))}
@@ -84,19 +96,19 @@ export function ProfilePage() {
 
       <section className="panel" aria-labelledby="history">
         <h2 id="history">Histórico de avaliações</h2>
-        {history.length === 0
-          ? <p className="empty">Nenhuma avaliação ainda.</p>
-          : (
-            <ul className="history">
-              {history.map(({ review, work }) => (
-                <li key={review.id}>
-                  <Link to={`/works/${work.id}`}>{work.title}</Link>
-                  <StarRating value={review.rating} label={`Nota para ${work.title}`} />
-                  {review.text && <p className="muted">{review.text}</p>}
-                </li>
-              ))}
-            </ul>
-          )}
+        {history.length === 0 ? (
+          <p className="empty">Nenhuma avaliação ainda.</p>
+        ) : (
+          <ul className="history">
+            {history.map(({ review, work }) => (
+              <li key={review.id}>
+                <Link to={`/works/${work.id}`}>{work.title}</Link>
+                <StarRating value={review.rating} label={`Nota para ${work.title}`} />
+                {review.text && <p className="muted">{review.text}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   )

@@ -29,7 +29,14 @@ function renderAt(path: string, client: AuthClient) {
         <Routes>
           <Route path="entrar" element={<LoginPage />} />
           <Route path="criar-conta" element={<RegisterPage />} />
-          <Route path="/" element={<RequireAuth><p>Painel protegido</p></RequireAuth>} />
+          <Route
+            path="/"
+            element={
+              <RequireAuth>
+                <p>Painel protegido</p>
+              </RequireAuth>
+            }
+          />
         </Routes>
       </MemoryRouter>
     </SessionProvider>,
@@ -60,7 +67,11 @@ describe('sign-in flow', () => {
   })
 
   it('shows the server message on a wrong password and stays on the page', async () => {
-    const client = fakeClient({ login: vi.fn(async () => { throw new AuthError('Usuário ou senha incorretos.', 'INVALID_CREDENTIALS', 401) }) })
+    const client = fakeClient({
+      login: vi.fn(async () => {
+        throw new AuthError('Usuário ou senha incorretos.', 'INVALID_CREDENTIALS', 401)
+      }),
+    })
     renderAt('/entrar', client)
     const user = userEvent.setup()
     await user.type(screen.getByLabelText('Usuário'), 'ana')
@@ -71,7 +82,11 @@ describe('sign-in flow', () => {
   })
 
   it('shows the server-off state when the server cannot be reached', async () => {
-    const client = fakeClient({ currentMember: vi.fn(async () => { throw new AuthError('Não foi possível falar com o servidor.', 'NETWORK', 0) }) })
+    const client = fakeClient({
+      currentMember: vi.fn(async () => {
+        throw new AuthError('Não foi possível falar com o servidor.', 'NETWORK', 0)
+      }),
+    })
     renderAt('/', client)
     expect(await screen.findByRole('heading', { name: 'Servidor indisponível' })).toBeInTheDocument()
   })
@@ -98,12 +113,19 @@ describe('sign-up flow', () => {
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
     expect(await screen.findByText('Painel protegido')).toBeInTheDocument()
     expect(client.register).toHaveBeenCalledWith({
-      inviteCode: 'codigo-de-convite-longo', name: 'Ana Lima', handle: 'ana', password: 'senha-de-teste',
+      inviteCode: 'codigo-de-convite-longo',
+      name: 'Ana Lima',
+      handle: 'ana',
+      password: 'senha-de-teste',
     })
   })
 
   it('shows the invite error from the server', async () => {
-    const client = fakeClient({ register: vi.fn(async () => { throw new AuthError('Código de convite inválido.', 'INVALID_INVITE', 403) }) })
+    const client = fakeClient({
+      register: vi.fn(async () => {
+        throw new AuthError('Código de convite inválido.', 'INVALID_INVITE', 403)
+      }),
+    })
     renderAt('/criar-conta', client)
     const user = userEvent.setup()
     await user.type(screen.getByLabelText('Código de convite'), 'codigo-errado-longo')

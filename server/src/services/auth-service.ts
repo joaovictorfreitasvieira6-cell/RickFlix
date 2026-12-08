@@ -16,8 +16,7 @@ export interface AuthServiceOptions {
   clock?: () => Date
 }
 
-const invalidCredentials = () =>
-  new AppError(401, 'INVALID_CREDENTIALS', 'Invalid handle or password')
+const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'Invalid handle or password')
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest()
 

@@ -28,19 +28,33 @@ describe('AuthClient', () => {
   it('maps a server error code to a Portuguese message', async () => {
     const fetchImpl = vi.fn<FetchLike>(async () => json(401, { error: { code: 'INVALID_CREDENTIALS', message: 'x' } }))
     const client = new AuthClient('', fetchImpl)
-    await expect(client.login({ handle: 'ana', password: 'errada-errada' })).rejects.toThrow('Usuário ou senha incorretos.')
+    await expect(client.login({ handle: 'ana', password: 'errada-errada' })).rejects.toThrow(
+      'Usuário ou senha incorretos.',
+    )
   })
 
   it('maps an invite error and a rate limit to clear messages', async () => {
-    const invite = new AuthClient('', vi.fn<FetchLike>(async () => json(403, { error: { code: 'INVALID_INVITE', message: 'x' } })))
-    await expect(invite.register({ inviteCode: 'x'.repeat(12), name: 'A', handle: 'ana', password: 'senha-de-teste' })).rejects.toThrow('Código de convite inválido.')
-    const limited = new AuthClient('', vi.fn<FetchLike>(async () => json(429, { error: { code: 'RATE_LIMITED', message: 'x' } })))
+    const invite = new AuthClient(
+      '',
+      vi.fn<FetchLike>(async () => json(403, { error: { code: 'INVALID_INVITE', message: 'x' } })),
+    )
+    await expect(
+      invite.register({ inviteCode: 'x'.repeat(12), name: 'A', handle: 'ana', password: 'senha-de-teste' }),
+    ).rejects.toThrow('Código de convite inválido.')
+    const limited = new AuthClient(
+      '',
+      vi.fn<FetchLike>(async () => json(429, { error: { code: 'RATE_LIMITED', message: 'x' } })),
+    )
     await expect(limited.login({ handle: 'ana', password: 'senha-de-teste' })).rejects.toThrow('Muitas tentativas')
   })
 
   it('reports the server as off when the network fails', async () => {
-    const down = vi.fn<FetchLike>(async () => { throw new TypeError('Failed to fetch') })
-    const error = await new AuthClient('', down).login({ handle: 'ana', password: 'senha-de-teste' }).catch((caught: unknown) => caught)
+    const down = vi.fn<FetchLike>(async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    const error = await new AuthClient('', down)
+      .login({ handle: 'ana', password: 'senha-de-teste' })
+      .catch((caught: unknown) => caught)
     expect(error).toBeInstanceOf(AuthError)
     expect((error as AuthError).code).toBe('NETWORK')
     expect((error as Error).message).toBe(SERVER_OFF_MESSAGE)

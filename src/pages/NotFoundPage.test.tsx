@@ -7,8 +7,12 @@ import { SignedIn } from '../test/signedInClient'
 
 class MemoryStorage {
   private data = new Map<string, string>()
-  getItem(key: string) { return this.data.get(key) ?? null }
-  setItem(key: string, value: string) { this.data.set(key, value) }
+  getItem(key: string) {
+    return this.data.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value)
+  }
 }
 
 describe('unknown address', () => {

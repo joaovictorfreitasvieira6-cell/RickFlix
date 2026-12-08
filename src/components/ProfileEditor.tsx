@@ -40,19 +40,45 @@ export function ProfileEditor({ member, works, onSave, onCancel }: ProfileEditor
     <form className="panel profile-editor" onSubmit={handleSubmit} aria-label="Editar perfil">
       <h2>Editar perfil</h2>
       <div className="profile-editor__images">
-        <ImageUploadField label="Foto de perfil" value={avatarUrl} maxSide={320} shape="round" onChange={setAvatarUrl} />
-        <ImageUploadField label="Banner (faixa do topo)" value={bannerUrl} maxSide={1200} shape="banner" onChange={setBannerUrl} />
+        <ImageUploadField
+          label="Foto de perfil"
+          value={avatarUrl}
+          maxSide={320}
+          shape="round"
+          onChange={setAvatarUrl}
+        />
+        <ImageUploadField
+          label="Banner (faixa do topo)"
+          value={bannerUrl}
+          maxSide={1200}
+          shape="banner"
+          onChange={setBannerUrl}
+        />
       </div>
       <label className="field">
         <span>Nome de exibição (até {MAX_NAME_LENGTH} caracteres)</span>
         <input value={name} maxLength={MAX_NAME_LENGTH + 10} onChange={(event) => setName(event.target.value)} />
       </label>
-      <TopPicker title="Seus filmes favoritos" kind="movie" works={works} picks={topMovieIds} onChange={setTopMovieIds} />
+      <TopPicker
+        title="Seus filmes favoritos"
+        kind="movie"
+        works={works}
+        picks={topMovieIds}
+        onChange={setTopMovieIds}
+      />
       <TopPicker title="Seus jogos favoritos" kind="game" works={works} picks={topGameIds} onChange={setTopGameIds} />
-      {error && <p className="form__error" role="alert">{error}</p>}
+      {error && (
+        <p className="form__error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="form-actions">
-        <button type="submit" className="button button--primary">Salvar perfil</button>
-        <button type="button" className="button" onClick={onCancel}>Cancelar</button>
+        <button type="submit" className="button button--primary">
+          Salvar perfil
+        </button>
+        <button type="button" className="button" onClick={onCancel}>
+          Cancelar
+        </button>
       </div>
     </form>
   )
@@ -81,26 +107,38 @@ function TopPicker({ title, kind, works, picks, onChange }: TopPickerProps) {
 
   return (
     <fieldset className="top-picker">
-      <legend>{title} <span className="muted">({picks.length}/{TOP_LIMIT}, na ordem em que marcar)</span></legend>
-      {candidates.length === 0
-        ? <p className="empty">Nenhuma obra deste tipo no catálogo.</p>
-        : (
-          <ul className="top-picker__list">
-            {candidates.map((work) => {
-              const rank = picks.indexOf(work.id)
-              const selected = rank >= 0
-              return (
-                <li key={work.id}>
-                  <label className="top-picker__option">
-                    <input type="checkbox" checked={selected} disabled={!selected && full} onChange={() => toggle(work.id)} />
-                    <span>{work.title} <span className="muted">({work.year})</span></span>
-                    {selected && <span className="top-picker__rank">#{rank + 1}</span>}
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
-        )}
+      <legend>
+        {title}{' '}
+        <span className="muted">
+          ({picks.length}/{TOP_LIMIT}, na ordem em que marcar)
+        </span>
+      </legend>
+      {candidates.length === 0 ? (
+        <p className="empty">Nenhuma obra deste tipo no catálogo.</p>
+      ) : (
+        <ul className="top-picker__list">
+          {candidates.map((work) => {
+            const rank = picks.indexOf(work.id)
+            const selected = rank >= 0
+            return (
+              <li key={work.id}>
+                <label className="top-picker__option">
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    disabled={!selected && full}
+                    onChange={() => toggle(work.id)}
+                  />
+                  <span>
+                    {work.title} <span className="muted">({work.year})</span>
+                  </span>
+                  {selected && <span className="top-picker__rank">#{rank + 1}</span>}
+                </label>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </fieldset>
   )
 }

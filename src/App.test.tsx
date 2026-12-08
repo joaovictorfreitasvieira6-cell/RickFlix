@@ -11,8 +11,12 @@ import { SignedIn } from './test/signedInClient'
 
 class MemoryStorage {
   private data = new Map<string, string>()
-  getItem(key: string) { return this.data.get(key) ?? null }
-  setItem(key: string, value: string) { this.data.set(key, value) }
+  getItem(key: string) {
+    return this.data.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value)
+  }
 }
 
 function renderAt(path: string) {
@@ -21,9 +25,10 @@ function renderAt(path: string) {
   return render(
     <SignedIn>
       <SearchProvider provider={new FakeWorkSearchProvider()}>
-      <App repository={repository} />
-    </SearchProvider>,
-    </SignedIn>
+        <App repository={repository} />
+      </SearchProvider>
+      ,
+    </SignedIn>,
   )
 }
 
@@ -40,7 +45,7 @@ describe('navigation', () => {
     }
   })
 
-  it('shows the dashboard statistics and the friends\' reviews', () => {
+  it("shows the dashboard statistics and the friends' reviews", () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: 'Painel' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Suas estatísticas' })).toBeInTheDocument()
@@ -174,7 +179,7 @@ describe('profile editing', () => {
     expect(within(showcase).getByText('Escolhidos pelo membro')).toBeInTheDocument()
   })
 
-  it('does not offer editing on another member\'s profile', () => {
+  it("does not offer editing on another member's profile", () => {
     renderAt('/profile/ana')
     expect(screen.queryByRole('button', { name: 'Editar perfil' })).not.toBeInTheDocument()
   })

@@ -13,11 +13,11 @@ const COVERS_EACH_SIDE = 2
 export function CoverCarousel({ works, selectedId, onSelect }: CoverCarouselProps) {
   if (works.length === 0) return <p className="empty">Nenhuma obra para mostrar.</p>
 
-  const selectedIndex = Math.max(0, works.findIndex((work) => work.id === selectedId))
-  const visible = works.slice(
-    Math.max(0, selectedIndex - COVERS_EACH_SIDE),
-    selectedIndex + COVERS_EACH_SIDE + 1,
+  const selectedIndex = Math.max(
+    0,
+    works.findIndex((work) => work.id === selectedId),
   )
+  const visible = works.slice(Math.max(0, selectedIndex - COVERS_EACH_SIDE), selectedIndex + COVERS_EACH_SIDE + 1)
   const previous = works[Math.max(0, selectedIndex - 1)]
   const next = works[Math.min(works.length - 1, selectedIndex + 1)]
 
@@ -41,8 +41,22 @@ export function CoverCarousel({ works, selectedId, onSelect }: CoverCarouselProp
         })}
       </div>
       <div className="carousel__controls">
-        <button type="button" onClick={() => onSelect(previous.id)} aria-label="Obra anterior" disabled={selectedIndex === 0}>‹</button>
-        <button type="button" onClick={() => onSelect(next.id)} aria-label="Próxima obra" disabled={selectedIndex === works.length - 1}>›</button>
+        <button
+          type="button"
+          onClick={() => onSelect(previous.id)}
+          aria-label="Obra anterior"
+          disabled={selectedIndex === 0}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelect(next.id)}
+          aria-label="Próxima obra"
+          disabled={selectedIndex === works.length - 1}
+        >
+          ›
+        </button>
       </div>
     </div>
   )

@@ -3,7 +3,9 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
 if (!existsSync('server/.env')) {
-  console.error('Falta server/.env. Copie server/.env.example para server/.env e defina INVITE_CODE (veja server/README.md).')
+  console.error(
+    'Falta server/.env. Copie server/.env.example para server/.env e defina INVITE_CODE (veja server/README.md).',
+  )
   process.exit(1)
 }
 
@@ -13,6 +15,15 @@ const children = [
   spawn(npm, ['run', 'dev'], { stdio: 'inherit', shell: process.platform === 'win32' }),
 ]
 
-const stopAll = () => { for (const child of children) child.kill() }
-for (const child of children) child.on('exit', () => { stopAll(); process.exitCode = 0 })
-process.on('SIGINT', () => { stopAll(); process.exit(0) })
+const stopAll = () => {
+  for (const child of children) child.kill()
+}
+for (const child of children)
+  child.on('exit', () => {
+    stopAll()
+    process.exitCode = 0
+  })
+process.on('SIGINT', () => {
+  stopAll()
+  process.exit(0)
+})

@@ -18,13 +18,13 @@ cp .env.example .env          # then set INVITE_CODE (see the comment in the fil
 npm run dev                   # http://127.0.0.1:3001
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Starts with reload on change |
-| `npm test` | Runs the Vitest suite (in-memory database) |
-| `npm run lint` | oxlint |
-| `npm run typecheck` | TypeScript without emitting |
-| `npm run build` / `npm start` | Compiles to `dist/` and runs it |
+| Script                        | What it does                               |
+| ----------------------------- | ------------------------------------------ |
+| `npm run dev`                 | Starts with reload on change               |
+| `npm test`                    | Runs the Vitest suite (in-memory database) |
+| `npm run lint`                | oxlint                                     |
+| `npm run typecheck`           | TypeScript without emitting                |
+| `npm run build` / `npm start` | Compiles to `dist/` and runs it            |
 
 Without `TMDB_API_KEY` / `RAWG_API_KEY`, search returns built-in fictional fixtures, so the
 whole flow works before the keys exist.
@@ -61,25 +61,25 @@ Call the API with `fetch(url, { credentials: 'include' })` and JSON bodies
 All routes are under `/api`. Everything except `health`, `auth/register`, `auth/login` and
 `auth/logout` needs a session. Errors come back as `{ "error": { "code", "message", "details?" } }`.
 
-| Method | Path | Body / query | Notes |
-|---|---|---|---|
-| GET | `/health` | | Liveness |
-| POST | `/auth/register` | `{ inviteCode, name, handle, password }` | 201, sets the cookie. Password ≥ 10 chars |
-| POST | `/auth/login` | `{ handle, password }` | Sets the cookie |
-| POST | `/auth/logout` | | 204 |
-| GET | `/auth/me` | | Current member |
-| GET | `/members` | | Group members |
-| GET | `/search` | `?kind=movie\|game&q=` | Normalized `{ source, externalId, kind, title, year, genres, synopsis, coverUrl }` |
-| GET | `/works` | `?kind=` | |
-| GET | `/works/:workId` | | |
-| POST | `/works` | `{ kind, title, year, genres?, synopsis?, coverUrl? }` | Manual entry |
-| POST | `/works/import` | a search result | 201 when new, 200 with the existing work for the same `source` + `externalId` |
-| GET | `/reviews` | `?workId=&memberId=` | Everyone's reviews |
-| PUT | `/works/:workId/review` | `{ rating: 1-5, text?: ≤ 800 chars }` | Upsert of the caller's own review |
-| DELETE | `/works/:workId/review` | | Own review only |
-| GET | `/watchlist` | `?memberId=` | Defaults to the caller |
-| PUT | `/watchlist/:workId` | `{ status: "want" \| "done" }` | Upsert, caller only |
-| DELETE | `/watchlist/:workId` | | Caller only |
+| Method | Path                    | Body / query                                           | Notes                                                                              |
+| ------ | ----------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| GET    | `/health`               |                                                        | Liveness                                                                           |
+| POST   | `/auth/register`        | `{ inviteCode, name, handle, password }`               | 201, sets the cookie. Password ≥ 10 chars                                          |
+| POST   | `/auth/login`           | `{ handle, password }`                                 | Sets the cookie                                                                    |
+| POST   | `/auth/logout`          |                                                        | 204                                                                                |
+| GET    | `/auth/me`              |                                                        | Current member                                                                     |
+| GET    | `/members`              |                                                        | Group members                                                                      |
+| GET    | `/search`               | `?kind=movie\|game&q=`                                 | Normalized `{ source, externalId, kind, title, year, genres, synopsis, coverUrl }` |
+| GET    | `/works`                | `?kind=`                                               |                                                                                    |
+| GET    | `/works/:workId`        |                                                        |                                                                                    |
+| POST   | `/works`                | `{ kind, title, year, genres?, synopsis?, coverUrl? }` | Manual entry                                                                       |
+| POST   | `/works/import`         | a search result                                        | 201 when new, 200 with the existing work for the same `source` + `externalId`      |
+| GET    | `/reviews`              | `?workId=&memberId=`                                   | Everyone's reviews                                                                 |
+| PUT    | `/works/:workId/review` | `{ rating: 1-5, text?: ≤ 800 chars }`                  | Upsert of the caller's own review                                                  |
+| DELETE | `/works/:workId/review` |                                                        | Own review only                                                                    |
+| GET    | `/watchlist`            | `?memberId=`                                           | Defaults to the caller                                                             |
+| PUT    | `/watchlist/:workId`    | `{ status: "want" \| "done" }`                         | Upsert, caller only                                                                |
+| DELETE | `/watchlist/:workId`    |                                                        | Caller only                                                                        |
 
 The acting member always comes from the session; bodies with a `memberId` are rejected.
 

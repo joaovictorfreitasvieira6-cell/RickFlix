@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_NAME_LENGTH, TOP_LIMIT, bestRatedByMember, hasManualTop, isImageFile, normalizeTopIds, topWorksFor, validateDisplayName } from './profile'
+import {
+  MAX_NAME_LENGTH,
+  TOP_LIMIT,
+  bestRatedByMember,
+  hasManualTop,
+  isImageFile,
+  normalizeTopIds,
+  topWorksFor,
+  validateDisplayName,
+} from './profile'
 import { REVIEWS, WORKS } from '../test/fixtures'
 import type { Member } from './types'
 

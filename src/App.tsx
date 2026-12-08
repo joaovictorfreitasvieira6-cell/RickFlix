@@ -27,7 +27,13 @@ export function App({ repository }: AppProps) {
         <Routes>
           <Route path="entrar" element={<LoginPage />} />
           <Route path="criar-conta" element={<RegisterPage />} />
-          <Route element={<RequireAuth><AppShell /></RequireAuth>}>
+          <Route
+            element={
+              <RequireAuth>
+                <AppShell />
+              </RequireAuth>
+            }
+          >
             <Route index element={<DashboardPage />} />
             <Route path="explore" element={<ExplorePage />} />
             <Route path="works/new" element={<AddWorkPage />} />

@@ -18,21 +18,23 @@ export function TopShowcase({ title, works, manual, emptyText }: TopShowcaseProp
         <h2>{title}</h2>
         <span className="muted">{manual ? 'Escolhidos pelo membro' : 'Automático: melhores notas'}</span>
       </div>
-      {works.length === 0
-        ? <p className="empty">{emptyText}</p>
-        : (
-          <ol className="top-showcase__list">
-            {works.map((work, index) => (
-              <li key={work.id} className="top-showcase__item">
-                <span className="top-showcase__rank" aria-hidden="true">{index + 1}</span>
-                <Link to={`/works/${work.id}`} className="top-showcase__link">
-                  <WorkCover work={work} />
-                  <span className="top-showcase__name">{work.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        )}
+      {works.length === 0 ? (
+        <p className="empty">{emptyText}</p>
+      ) : (
+        <ol className="top-showcase__list">
+          {works.map((work, index) => (
+            <li key={work.id} className="top-showcase__item">
+              <span className="top-showcase__rank" aria-hidden="true">
+                {index + 1}
+              </span>
+              <Link to={`/works/${work.id}`} className="top-showcase__link">
+                <WorkCover work={work} />
+                <span className="top-showcase__name">{work.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

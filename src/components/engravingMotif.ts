@@ -16,7 +16,12 @@ export function motifFor(workId: string): number {
 
 /** Initials of the title (up to two words), used as the engraved monogram. */
 export function monogramFor(title: string): string {
-  return title.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('')
+  return title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('')
 }
 
 /** Paths of the rays of the compass motif, from the centre outwards. */

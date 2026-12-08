@@ -18,20 +18,20 @@ export function ShelfRow({ title, works, emptyText, note }: ShelfRowProps) {
         <h2>{title}</h2>
         {note && <span className="muted">{note}</span>}
       </header>
-      {works.length === 0
-        ? <p className="empty">{emptyText}</p>
-        : (
-          <ul className="shelf__track">
-            {works.map((work) => (
-              <li key={work.id} className="shelf__item">
-                <Link to={`/works/${work.id}`} className="shelf__link">
-                  <WorkCover work={work} />
-                  <span className="shelf__title">{work.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+      {works.length === 0 ? (
+        <p className="empty">{emptyText}</p>
+      ) : (
+        <ul className="shelf__track">
+          {works.map((work) => (
+            <li key={work.id} className="shelf__item">
+              <Link to={`/works/${work.id}`} className="shelf__link">
+                <WorkCover work={work} />
+                <span className="shelf__title">{work.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

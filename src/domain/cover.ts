@@ -15,10 +15,12 @@ export const MAX_COVER_URL_LENGTH = 2048
 export function coverProblem(value: string, allowLocalHttp: boolean): string | null {
   if (value.startsWith('data:')) {
     if (!UPLOADED_IMAGE.test(value)) return 'A imagem enviada precisa ser PNG, JPG, WebP ou GIF.'
-    if (value.length > MAX_UPLOADED_IMAGE_LENGTH) return 'A imagem enviada é grande demais (máximo 512 KB). Use uma imagem menor.'
+    if (value.length > MAX_UPLOADED_IMAGE_LENGTH)
+      return 'A imagem enviada é grande demais (máximo 512 KB). Use uma imagem menor.'
     return null
   }
-  if (value.length > MAX_COVER_URL_LENGTH) return `O endereço da capa é longo demais (máximo ${MAX_COVER_URL_LENGTH} caracteres).`
+  if (value.length > MAX_COVER_URL_LENGTH)
+    return `O endereço da capa é longo demais (máximo ${MAX_COVER_URL_LENGTH} caracteres).`
   let url: URL
   try {
     url = new URL(value)
@@ -26,7 +28,8 @@ export function coverProblem(value: string, allowLocalHttp: boolean): string | n
     return 'A capa deve ser uma imagem enviada ou um endereço https://.'
   }
   if (url.protocol === 'https:') return null
-  if (allowLocalHttp && url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')) return null
+  if (allowLocalHttp && url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))
+    return null
   return 'A capa deve ser uma imagem enviada ou um endereço https://.'
 }
 

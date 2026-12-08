@@ -28,24 +28,45 @@ export function LoginPage() {
     <div className="auth-page">
       <AuthShowcase />
       <section className="auth-card" aria-labelledby="login-title">
-        <p className="auth-card__brand"><span className="brand__portal" aria-hidden="true" /> RickFlix</p>
+        <p className="auth-card__brand">
+          <span className="brand__portal" aria-hidden="true" /> RickFlix
+        </p>
         <h1 id="login-title">Entrar</h1>
         <form className="auth-form" onSubmit={handleSubmit} aria-label="Entrar">
           <label className="field">
             <span>Usuário</span>
-            <input value={handle} onChange={(event) => setHandle(event.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} />
+            <input
+              value={handle}
+              onChange={(event) => setHandle(event.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+            />
           </label>
           <label className="field">
             <span>Senha</span>
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+            />
           </label>
-          {(problem || error) && <p className="form__error" role="alert">{problem ?? error}</p>}
+          {(problem || error) && (
+            <p className="form__error" role="alert">
+              {problem ?? error}
+            </p>
+          )}
           <button type="submit" className="button button--primary" disabled={busy}>
             {busy ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
-        <p className="auth-card__switch">Ainda não tem conta? <Link to="/criar-conta">Criar conta com código de convite</Link></p>
-        {status === 'server-off' && <p className="muted">O servidor parece estar desligado. A conta não pode ser usada agora.</p>}
+        <p className="auth-card__switch">
+          Ainda não tem conta? <Link to="/criar-conta">Criar conta com código de convite</Link>
+        </p>
+        {status === 'server-off' && (
+          <p className="muted">O servidor parece estar desligado. A conta não pode ser usada agora.</p>
+        )}
       </section>
     </div>
   )
