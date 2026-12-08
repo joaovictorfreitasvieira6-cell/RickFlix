@@ -1,15 +1,32 @@
 import { AppError } from '../domain/errors.js'
-import type { SearchResult, WorkKind } from '../domain/types.js'
+import type { SearchResult, TitleKind, WorkKind } from '../domain/types.js'
+import { TtlCache } from './ttl-cache.js'
 
 /** One external catalog (TMDB, RAWG, fixtures). */
 export interface SearchProvider {
   search(query: string): Promise<SearchResult[]>
 }
 
+export type BrowseList = 'trending' | 'popular' | 'top_rated'
+
+export interface BrowsePage {
+  results: SearchResult[]
+  page: number
+  totalPages: number
+}
+
+/** A catalog of films or series that can also be browsed. */
+export interface TitleCatalog extends SearchProvider {
+  browse(list: BrowseList, page: number): Promise<BrowsePage>
+  /** Undefined when the catalog has no such title. */
+  details(externalId: string): Promise<SearchResult | undefined>
+}
+
 export type FetchFn = typeof fetch
 
 export const MAX_RESULTS = 10
 export const PROVIDER_TIMEOUT_MS = 5000
+const CACHE_TTL_MS = 10 * 60 * 1000
 
 /** Thrown for any provider failure. Carries no URL or upstream message, so keys cannot leak. */
 export const providerUnavailable = (provider: string) =>
@@ -30,11 +47,25 @@ export function yearFrom(date: string | null | undefined): number | null {
   return Number.isInteger(year) && year > 1800 ? year : null
 }
 
-/** Picks the provider for each kind. */
+/** Picks the provider for each kind. Browse lists and title details are cached to spare the API quota. */
 export class SearchService {
-  constructor(private readonly providers: Record<WorkKind, SearchProvider>) {}
+  private readonly lists = new TtlCache<BrowsePage>(CACHE_TTL_MS)
+  private readonly titleDetails = new TtlCache<SearchResult | undefined>(CACHE_TTL_MS)
+
+  constructor(
+    private readonly titles: Record<TitleKind, TitleCatalog>,
+    private readonly games: SearchProvider,
+  ) {}
 
   search(kind: WorkKind, query: string): Promise<SearchResult[]> {
-    return this.providers[kind].search(query)
+    return (kind === 'game' ? this.games : this.titles[kind]).search(query)
+  }
+
+  browse(kind: TitleKind, list: BrowseList, page: number): Promise<BrowsePage> {
+    return this.lists.get(`${kind}:${list}:${page}`, () => this.titles[kind].browse(list, page))
+  }
+
+  details(kind: TitleKind, externalId: string): Promise<SearchResult | undefined> {
+    return this.titleDetails.get(`${kind}:${externalId}`, () => this.titles[kind].details(externalId))
   }
 }

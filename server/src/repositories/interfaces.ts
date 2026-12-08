@@ -46,7 +46,9 @@ export interface WorkRepository {
   list(kind?: WorkKind): Work[]
   findById(id: string): Work | undefined
   create(input: NewWork): Work
-  /** Inserts unless a work with the same source + externalId exists; then returns that one. */
+  /** External ids are unique per source and kind: TMDB film 603 and series 603 are different works. */
+  findBySource(source: WorkSource, kind: WorkKind, externalId: string): Work | undefined
+  /** Inserts unless a work with the same source + kind + externalId exists; then returns that one. */
   createIfAbsentBySource(input: NewWork & { source: WorkSource; externalId: string }): InsertResult<Work>
 }
 

@@ -45,13 +45,14 @@ describe('search service', () => {
       kind: 'movie',
       title: 'The Matrix',
       year: 1999,
-      genres: ['Action', 'Science Fiction'],
+      genres: ['Ação', 'Ficção científica'],
       synopsis: 'Neo.',
       coverUrl: 'https://image.tmdb.org/t/p/w342/abc.jpg',
     })
     const calledUrl = String(fetchFn.mock.calls[0]?.[0])
     expect(calledUrl).toMatch(/^https:\/\/api\.themoviedb\.org\//)
     expect(new URL(calledUrl).searchParams.get('query')).toBe('matrix')
+    expect(new URL(calledUrl).searchParams.get('language')).toBe('pt-BR')
   })
 
   it('normalizes RAWG results and drops non-https covers', async () => {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { handleTaken } from '../../domain/errors.js'
-import type { Member, Review, WatchEntry, Work, WorkKind } from '../../domain/types.js'
+import type { Member, Review, WatchEntry, Work, WorkKind, WorkSource } from '../../domain/types.js'
 import type {
   MemberRepository,
   MemberWithPassword,
@@ -141,10 +141,15 @@ export class SqliteWorkRepository implements WorkRepository {
     const id = randomUUID()
     // ON CONFLICT DO NOTHING keeps this safe under concurrent imports of the same item.
     const created = this.insert(id, input, true)
+    const item = this.findBySource(input.source, input.kind, input.externalId) as Work
+    return { item, created }
+  }
+
+  findBySource(source: WorkSource, kind: WorkKind, externalId: string): Work | undefined {
     const row = this.db
-      .prepare('SELECT * FROM works WHERE source = ? AND external_id = ?')
-      .get(input.source, input.externalId)
-    return { item: toWork(row as Row), created }
+      .prepare('SELECT * FROM works WHERE source = ? AND kind = ? AND external_id = ?')
+      .get(source, kind, externalId)
+    return row ? toWork(row) : undefined
   }
 
   private insert(id: string, input: Parameters<WorkRepository['create']>[0], ignoreConflict: boolean) {

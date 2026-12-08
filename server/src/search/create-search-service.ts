@@ -1,15 +1,18 @@
-import { FixtureSearchProvider } from './fixture-provider.js'
+import type { TitleKind } from '../domain/types.js'
+import { FixtureCatalog } from './fixture-provider.js'
 import { RawgSearchProvider } from './rawg-provider.js'
-import { SearchService, type FetchFn } from './search-provider.js'
-import { TmdbSearchProvider } from './tmdb-provider.js'
+import { SearchService, type FetchFn, type TitleCatalog } from './search-provider.js'
+import { TmdbCatalog } from './tmdb-provider.js'
 
 /** Real providers when a key is set; fixtures otherwise. */
 export function createSearchService(
   keys: { tmdbApiKey?: string; rawgApiKey?: string },
   fetchFn: FetchFn = fetch,
 ): SearchService {
-  return new SearchService({
-    movie: keys.tmdbApiKey ? new TmdbSearchProvider(keys.tmdbApiKey, fetchFn) : new FixtureSearchProvider('movie'),
-    game: keys.rawgApiKey ? new RawgSearchProvider(keys.rawgApiKey, fetchFn) : new FixtureSearchProvider('game'),
-  })
+  const titles = (kind: TitleKind): TitleCatalog =>
+    keys.tmdbApiKey ? new TmdbCatalog(keys.tmdbApiKey, kind, fetchFn) : new FixtureCatalog(kind)
+  return new SearchService(
+    { movie: titles('movie'), series: titles('series') },
+    keys.rawgApiKey ? new RawgSearchProvider(keys.rawgApiKey, fetchFn) : new FixtureCatalog('game'),
+  )
 }
