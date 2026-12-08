@@ -93,7 +93,7 @@ export function WorkSearchPanel({ works, onImport }: WorkSearchPanelProps) {
                 <div className="search-results__body">
                   <strong>{result.title}</strong>
                   <span className="muted">
-                    {result.year} · {result.kind === 'movie' ? 'Filme' : 'Jogo'}
+                    {result.year ?? 'Ano desconhecido'} · {result.kind === 'movie' ? 'Filme' : 'Jogo'}
                   </span>
                   {already ? (
                     <span className="badge">Já no catálogo</span>

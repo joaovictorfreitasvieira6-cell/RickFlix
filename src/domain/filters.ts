@@ -19,7 +19,7 @@ export function listGenres(works: Work[]): string[] {
 
 /** Release years present in the catalog, newest first. */
 export function listYears(works: Work[]): number[] {
-  return [...new Set(works.map((work) => work.year))].sort((a, b) => b - a)
+  return [...new Set(works.flatMap((work) => work.year ?? []))].sort((a, b) => b - a)
 }
 
 /** Keeps the works that match every active filter. */
@@ -42,7 +42,7 @@ export function sortWorks(works: Work[], reviews: Review[], order: SortOrder): W
     case 'rating-asc':
       return copy.sort((a, b) => averageForWork(reviews, a.id) - averageForWork(reviews, b.id) || byTitle(a, b))
     case 'year-desc':
-      return copy.sort((a, b) => b.year - a.year || byTitle(a, b))
+      return copy.sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || byTitle(a, b))
     case 'title-asc':
       return copy.sort(byTitle)
   }

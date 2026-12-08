@@ -31,11 +31,12 @@ function toMember(value: unknown, allowLocalHttp: boolean): Member | null {
 function toWork(value: unknown, allowLocalHttp: boolean): Work | null {
   if (!isRecord(value)) return null
   const { id, kind, title, year, genres, synopsis, coverUrl, createdBy } = value
-  if (!isText(id) || !isKind(kind) || !isText(title) || !title.trim() || !Number.isInteger(year)) return null
+  if (!isText(id) || !isKind(kind) || !isText(title) || !title.trim() || !(year === null || Number.isInteger(year)))
+    return null
   if (!isStringList(genres) || !isText(synopsis) || !isText(createdBy)) return null
   // A cover that is not safe (or too large) is cleared, so the work stays and shows the placeholder.
   const safeCover = isText(coverUrl) && coverUrl !== '' && isSafeImageUrl(coverUrl, allowLocalHttp) ? coverUrl : ''
-  const work: Work = { id, kind, title, year: year as number, genres, synopsis, coverUrl: safeCover, createdBy }
+  const work: Work = { id, kind, title, year: year as number | null, genres, synopsis, coverUrl: safeCover, createdBy }
   // Import origin: kept so an imported work is recognised and not imported twice.
   if (value.source === 'tmdb' || value.source === 'rawg') work.source = value.source
   if (isText(value.externalId)) work.externalId = value.externalId

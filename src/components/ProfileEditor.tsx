@@ -130,7 +130,7 @@ function TopPicker({ title, kind, works, picks, onChange }: TopPickerProps) {
                     onChange={() => toggle(work.id)}
                   />
                   <span>
-                    {work.title} <span className="muted">({work.year})</span>
+                    {work.title} <span className="muted">({work.year ?? 'Ano desconhecido'})</span>
                   </span>
                   {selected && <span className="top-picker__rank">#{rank + 1}</span>}
                 </label>

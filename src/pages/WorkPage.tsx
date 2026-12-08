@@ -35,7 +35,7 @@ export function WorkPage() {
         <div>
           <h1>{work.title}</h1>
           <p className="muted">
-            {work.year} · {work.kind === 'movie' ? 'Filme' : 'Jogo'} · adicionada por{' '}
+            {work.year ?? 'Ano desconhecido'} · {work.kind === 'movie' ? 'Filme' : 'Jogo'} · adicionada por{' '}
             {snapshot.members.find((m) => m.id === work.createdBy)?.name ?? '—'}
           </p>
           <ul className="tags" aria-label="Gêneros">
