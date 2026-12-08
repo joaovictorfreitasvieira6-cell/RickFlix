@@ -10,6 +10,7 @@ import { AppError } from './domain/errors.js'
 import { authRoutes } from './http/routes/auth-routes.js'
 import { catalogRoutes } from './http/routes/catalog-routes.js'
 import { searchRoutes } from './http/routes/search-routes.js'
+import { titleRoutes } from './http/routes/title-routes.js'
 import { SESSION_COOKIE } from './http/session.js'
 import { createSqliteRepositories } from './repositories/sqlite/sqlite-repositories.js'
 import { createSearchService } from './search/create-search-service.js'
@@ -109,6 +110,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
         attemptsPerWindow: deps.authAttemptsPerWindow ?? 10,
       })
       await api.register(searchRoutes, { search })
+      await api.register(titleRoutes, { search, catalog, members: repositories.members })
       await api.register(catalogRoutes, { catalog, members: repositories.members })
     },
     { prefix: '/api' },

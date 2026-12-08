@@ -1,5 +1,5 @@
 import type { SearchResult, WorkKind } from '../domain/types.js'
-import type { SearchProvider } from './search-provider.js'
+import type { BrowseList, BrowsePage, TitleCatalog } from './search-provider.js'
 
 /** Fictional sample data, used when no API key is configured. */
 const FIXTURES: SearchResult[] = [
@@ -9,8 +9,8 @@ const FIXTURES: SearchResult[] = [
     kind: 'movie',
     title: 'Portal Gun Chronicles',
     year: 2019,
-    genres: ['Science Fiction', 'Comedy'],
-    synopsis: 'A scientist and his grandson hop between dimensions.',
+    genres: ['Ficção científica', 'Comédia'],
+    synopsis: 'Um cientista e o neto saltam entre dimensões.',
     coverUrl: '',
   },
   {
@@ -19,8 +19,8 @@ const FIXTURES: SearchResult[] = [
     kind: 'movie',
     title: 'The Citadel',
     year: 2021,
-    genres: ['Science Fiction', 'Drama'],
-    synopsis: 'A city built by countless versions of the same people.',
+    genres: ['Ficção científica', 'Drama'],
+    synopsis: 'Uma cidade erguida por incontáveis versões das mesmas pessoas.',
     coverUrl: '',
   },
   {
@@ -29,8 +29,38 @@ const FIXTURES: SearchResult[] = [
     kind: 'movie',
     title: 'Interdimensional Cable',
     year: 2015,
-    genres: ['Comedy'],
-    synopsis: 'Channel surfing across infinite realities.',
+    genres: ['Comédia'],
+    synopsis: 'Zapeando por realidades infinitas.',
+    coverUrl: '',
+  },
+  {
+    source: 'tmdb',
+    externalId: 'fixture-11',
+    kind: 'series',
+    title: 'Garage Lab',
+    year: 2013,
+    genres: ['Animação', 'Comédia'],
+    synopsis: 'Experimentos de garagem que sempre saem do controle.',
+    coverUrl: '',
+  },
+  {
+    source: 'tmdb',
+    externalId: 'fixture-12',
+    kind: 'series',
+    title: 'Council of Echoes',
+    year: 2020,
+    genres: ['Ficção científica e Fantasia'],
+    synopsis: 'Um conselho em que todos pensam igual, até alguém discordar.',
+    coverUrl: '',
+  },
+  {
+    source: 'tmdb',
+    externalId: 'fixture-13',
+    kind: 'series',
+    title: 'Anatomy Park Rangers',
+    year: 2017,
+    genres: ['Ação e Aventura'],
+    synopsis: 'Guardas de um parque muito pequeno.',
     coverUrl: '',
   },
   {
@@ -65,11 +95,24 @@ const FIXTURES: SearchResult[] = [
   },
 ]
 
-export class FixtureSearchProvider implements SearchProvider {
+export class FixtureCatalog implements TitleCatalog {
   constructor(private readonly kind: WorkKind) {}
 
   async search(query: string): Promise<SearchResult[]> {
     const needle = query.trim().toLowerCase()
-    return FIXTURES.filter((item) => item.kind === this.kind && item.title.toLowerCase().includes(needle))
+    return this.all().filter((item) => item.title.toLowerCase().includes(needle))
+  }
+
+  /** The same single page for every list. */
+  async browse(_list: BrowseList, page: number): Promise<BrowsePage> {
+    return { results: page === 1 ? this.all() : [], page, totalPages: 1 }
+  }
+
+  async details(externalId: string): Promise<SearchResult | undefined> {
+    return this.all().find((item) => item.externalId === externalId)
+  }
+
+  private all(): SearchResult[] {
+    return FIXTURES.filter((item) => item.kind === this.kind)
   }
 }
