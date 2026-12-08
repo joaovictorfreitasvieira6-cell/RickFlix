@@ -1,5 +1,5 @@
 import type { ExternalWorkResult } from '../domain/externalWork'
-import type { TitleKind, WatchStatus, WorkKind } from '../domain/types'
+import type { WorkKind, WatchStatus } from '../domain/types'
 
 export type BrowseList = 'trending' | 'popular' | 'top_rated'
 
@@ -46,13 +46,13 @@ export interface GroupCatalog {
   members: Array<{ id: string; name: string }>
 }
 
-/** The group server's routes for TMDB titles. Writes resolve only after the server saved. */
+/** The group server's routes for TMDB and RAWG titles. Writes resolve only after the server saved. */
 export interface TitlesApi {
-  /** With `genre` (a TMDB genre id), only that category. */
-  browse(kind: TitleKind, list: BrowseList, page: number, genre?: number): Promise<BrowsePage>
-  title(kind: TitleKind, externalId: string): Promise<TitleDetails>
-  saveReview(kind: TitleKind, externalId: string, rating: number, text: string): Promise<{ work: ServerWork }>
-  saveWatch(kind: TitleKind, externalId: string, status: WatchStatus): Promise<{ work: ServerWork }>
+  /** With `genre` (a TMDB genre id or a RAWG category), only that category. */
+  browse(kind: WorkKind, list: BrowseList, page: number, genre?: number | string): Promise<BrowsePage>
+  title(kind: WorkKind, externalId: string): Promise<TitleDetails>
+  saveReview(kind: WorkKind, externalId: string, rating: number, text: string): Promise<{ work: ServerWork }>
+  saveWatch(kind: WorkKind, externalId: string, status: WatchStatus): Promise<{ work: ServerWork }>
   removeWatch(workId: string): Promise<void>
   /** Everything the group has rated or listed. */
   group(): Promise<GroupCatalog>
@@ -94,7 +94,7 @@ export class HttpTitlesApi implements TitlesApi {
     this.fetchImpl = fetchImpl
   }
 
-  browse(kind: TitleKind, list: BrowseList, page: number, genre?: number) {
+  browse(kind: WorkKind, list: BrowseList, page: number, genre?: number | string) {
     const path = `/browse?kind=${kind}&list=${list}&page=${page}${genre === undefined ? '' : `&genre=${genre}`}`
     const cached = this.lists.get(path)
     if (cached && cached.until > Date.now()) return cached.page
@@ -107,15 +107,15 @@ export class HttpTitlesApi implements TitlesApi {
     return entry.page
   }
 
-  title(kind: TitleKind, externalId: string) {
+  title(kind: WorkKind, externalId: string) {
     return this.send<TitleDetails>('GET', titlePath(kind, externalId))
   }
 
-  saveReview(kind: TitleKind, externalId: string, rating: number, text: string) {
+  saveReview(kind: WorkKind, externalId: string, rating: number, text: string) {
     return this.send<{ work: ServerWork }>('PUT', `${titlePath(kind, externalId)}/review`, { rating, text })
   }
 
-  saveWatch(kind: TitleKind, externalId: string, status: WatchStatus) {
+  saveWatch(kind: WorkKind, externalId: string, status: WatchStatus) {
     return this.send<{ work: ServerWork }>('PUT', `${titlePath(kind, externalId)}/watchlist`, { status })
   }
 
@@ -157,4 +157,5 @@ export class HttpTitlesApi implements TitlesApi {
   }
 }
 
-const titlePath = (kind: TitleKind, externalId: string) => `/tmdb/${kind}/${encodeURIComponent(externalId)}`
+const titlePath = (kind: WorkKind, externalId: string) =>
+  `${kind === 'game' ? '/rawg' : `/tmdb/${kind}`}/${encodeURIComponent(externalId)}`

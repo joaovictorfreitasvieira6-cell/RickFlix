@@ -3,17 +3,20 @@ import { useSearchParams } from 'react-router-dom'
 import { LoadError } from '../components/LoadError'
 import { PosterGrid } from '../components/PosterGrid'
 import type { ExternalWorkResult } from '../domain/externalWork'
-import type { TitleKind } from '../domain/types'
+import type { WorkKind } from '../domain/types'
 import { useWorkSearch } from '../search/useWorkSearch'
 import { GENRES } from '../titles/genres'
 import type { BrowseList, BrowsePage } from '../titles/TitlesApi'
 import { useTitlesApi } from '../titles/titlesStore'
 import { messageOf, useLoad } from '../titles/useLoad'
 
-const TABS: Array<{ kind: TitleKind; label: string }> = [
+const TABS: Array<{ kind: WorkKind; label: string }> = [
   { kind: 'movie', label: 'Filmes' },
   { kind: 'series', label: 'Séries' },
+  { kind: 'game', label: 'Jogos' },
 ]
+
+const SEARCH_LABELS: Record<WorkKind, string> = { movie: 'Buscar filme', series: 'Buscar série', game: 'Buscar jogo' }
 
 const LISTS: Record<BrowseList, string> = {
   trending: 'Em alta',
@@ -21,18 +24,18 @@ const LISTS: Record<BrowseList, string> = {
   top_rated: 'Mais bem avaliados',
 }
 
-/** TMDB has no "trending" inside a category. */
+/** TMDB has no "trending" inside a category; RAWG does. */
 const GENRE_LISTS: BrowseList[] = ['popular', 'top_rated']
 
 const MIN_QUERY = 2
 
-/** Films and series straight from TMDB. Tab, category, list and search stay in the address, so "back" returns to them. */
+/** Films, series and games straight from TMDB and RAWG. Tab, category, list and search stay in the address, so "back" returns to them. */
 export function ExplorePage() {
   const [params, setParams] = useSearchParams()
-  const kind: TitleKind = params.get('tipo') === 'series' ? 'series' : 'movie'
+  const kind: WorkKind = TABS.find((tab) => tab.kind === params.get('tipo'))?.kind ?? 'movie'
   const requested = params.get('lista') ?? ''
   const genre = GENRES[kind].find((item) => String(item.id) === params.get('genero'))?.id
-  const lists = genre === undefined ? (Object.keys(LISTS) as BrowseList[]) : GENRE_LISTS
+  const lists = genre === undefined || kind === 'game' ? (Object.keys(LISTS) as BrowseList[]) : GENRE_LISTS
   const list = lists.find((value) => value === requested) ?? lists[0]
   const query = (params.get('busca') ?? '').trim()
   const [typed, setTyped] = useState(query)
@@ -65,7 +68,7 @@ export function ExplorePage() {
               setTyped(event.target.value)
               if (!event.target.value) update({ busca: '' })
             }}
-            placeholder={kind === 'movie' ? 'Buscar filme' : 'Buscar série'}
+            placeholder={SEARCH_LABELS[kind]}
           />
         </label>
         <button type="submit" className="button button--primary">
@@ -130,7 +133,7 @@ export function ExplorePage() {
   )
 }
 
-function SearchResults({ kind, query }: { kind: TitleKind; query: string }) {
+function SearchResults({ kind, query }: { kind: WorkKind; query: string }) {
   const search = useWorkSearch()
   const { data, error, loading, reload } = useLoad(() => search.search(kind, query))
 
@@ -140,7 +143,7 @@ function SearchResults({ kind, query }: { kind: TitleKind; query: string }) {
   return <PosterGrid results={data} />
 }
 
-function BrowseResults({ kind, list, genre }: { kind: TitleKind; list: BrowseList; genre?: number }) {
+function BrowseResults({ kind, list, genre }: { kind: WorkKind; list: BrowseList; genre?: number | string }) {
   const api = useTitlesApi()
   const first = useLoad(() => api.browse(kind, list, 1, genre))
   const [more, setMore] = useState<BrowsePage[]>([])

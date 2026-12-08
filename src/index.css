@@ -1576,3 +1576,9 @@ select option {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Games ---------- */
+/* RAWG descriptions keep their paragraphs. */
+.synopsis {
+  white-space: pre-line;
+}

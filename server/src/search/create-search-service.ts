@@ -1,6 +1,6 @@
 import type { TitleKind } from '../domain/types.js'
 import { FixtureCatalog } from './fixture-provider.js'
-import { RawgSearchProvider } from './rawg-provider.js'
+import { RawgCatalog } from './rawg-provider.js'
 import { SearchService, type FetchFn, type TitleCatalog } from './search-provider.js'
 import { TmdbCatalog } from './tmdb-provider.js'
 
@@ -11,8 +11,9 @@ export function createSearchService(
 ): SearchService {
   const titles = (kind: TitleKind): TitleCatalog =>
     keys.tmdbApiKey ? new TmdbCatalog(keys.tmdbApiKey, kind, fetchFn) : new FixtureCatalog(kind)
-  return new SearchService(
-    { movie: titles('movie'), series: titles('series') },
-    keys.rawgApiKey ? new RawgSearchProvider(keys.rawgApiKey, fetchFn) : new FixtureCatalog('game'),
-  )
+  return new SearchService({
+    movie: titles('movie'),
+    series: titles('series'),
+    game: keys.rawgApiKey ? new RawgCatalog(keys.rawgApiKey, fetchFn) : new FixtureCatalog('game'),
+  })
 }

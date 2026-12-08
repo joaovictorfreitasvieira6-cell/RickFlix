@@ -1,6 +1,7 @@
 import type { CatalogSnapshot, Member, ProfilePatch, Review, WatchEntry, Work } from '../domain/types'
 import { sanitizeSnapshot } from './snapshotGuard'
 import { findExternal } from '../domain/externalWork'
+import { sourceOf } from '../titles/titlePaths'
 
 /**
  * The only way the UI reads and writes data. Swap the implementation (for example for an HTTP backend)
@@ -105,7 +106,7 @@ export class LocalCatalogRepository implements CatalogRepository {
   }
 
   removeMirroredWatch(memberId: string, ref: { kind: Work['kind']; externalId: string }): void {
-    const work = findExternal(this.snapshot.works, { source: 'tmdb', ...ref })
+    const work = findExternal(this.snapshot.works, { source: sourceOf(ref.kind), ...ref })
     if (!work) return
     this.setMirroredWatch(work.id, memberId, null)
     this.persist()

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import type { Work } from '../domain/types'
+import type { Work, WorkKind } from '../domain/types'
 import type { TitlesApi } from './TitlesApi'
 import { titleRef } from './titlePaths'
 import { TitlesContext } from './titlesStore'
@@ -7,7 +7,7 @@ import { TitlesContext } from './titlesStore'
 /** One request per title and API for the whole page; a failure is forgotten so it can be tried again. */
 const requests = new WeakMap<TitlesApi, Map<string, Promise<string>>>()
 
-function fetchCover(api: TitlesApi, kind: 'movie' | 'series', externalId: string): Promise<string> {
+function fetchCover(api: TitlesApi, kind: WorkKind, externalId: string): Promise<string> {
   const cache = requests.get(api) ?? new Map<string, Promise<string>>()
   requests.set(api, cache)
   const key = `${kind}:${externalId}`
@@ -20,7 +20,7 @@ function fetchCover(api: TitlesApi, kind: 'movie' | 'series', externalId: string
   return request
 }
 
-/** The work's cover. TMDB titles saved without one ask the server for it. */
+/** The work's cover. Catalog titles saved without one ask the server for it. */
 export function useCoverUrl(work: Work): string {
   const api = useContext(TitlesContext)
   const ref = titleRef(work)

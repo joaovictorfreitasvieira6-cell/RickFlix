@@ -54,4 +54,6 @@ export interface SearchResult {
   genres: string[]
   synopsis: string
   coverUrl: string
+  /** Games only, and only in a title's details. */
+  platforms?: string[]
 }

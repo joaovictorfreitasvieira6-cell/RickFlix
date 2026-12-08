@@ -1,14 +1,17 @@
 import type { ExternalWorkResult } from '../domain/externalWork'
-import type { TitleKind, Work } from '../domain/types'
+import type { WorkKind, Work } from '../domain/types'
 
 export interface TitleRef {
-  kind: TitleKind
+  kind: WorkKind
   externalId: string
 }
 
-/** The TMDB identity of a work, or null for games and entries typed by hand in the past. */
+/** Games come from RAWG, films and series from TMDB. */
+export const sourceOf = (kind: WorkKind) => (kind === 'game' ? 'rawg' : 'tmdb')
+
+/** The TMDB or RAWG identity of a work, or null for entries typed by hand in the past. */
 export function titleRef(work: Pick<Work, 'kind' | 'source' | 'externalId'>): TitleRef | null {
-  if (work.source !== 'tmdb' || !work.externalId || work.kind === 'game') return null
+  if (!work.externalId || work.source !== sourceOf(work.kind)) return null
   return { kind: work.kind, externalId: work.externalId }
 }
 

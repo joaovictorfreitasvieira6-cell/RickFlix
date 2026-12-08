@@ -1,5 +1,6 @@
 import type { SearchResult, WorkKind } from '../domain/types.js'
 import type { BrowseList, BrowsePage, TitleCatalog } from './search-provider.js'
+import { gameGenreName } from './rawg-provider.js'
 import { genreName } from './tmdb-provider.js'
 
 /** Fictional sample data, used when no API key is configured. */
@@ -70,7 +71,7 @@ const FIXTURES: SearchResult[] = [
     kind: 'game',
     title: 'Roy: A Life Well Lived',
     year: 2016,
-    genres: ['Simulation'],
+    genres: ['Simulação'],
     synopsis: 'Live an entire life inside an arcade cabinet.',
     coverUrl: '',
   },
@@ -80,7 +81,7 @@ const FIXTURES: SearchResult[] = [
     kind: 'game',
     title: 'Blips and Chitz Racer',
     year: 2018,
-    genres: ['Racing', 'Arcade'],
+    genres: ['Corrida', 'Arcade'],
     synopsis: "A racing game from the galaxy's best arcade.",
     coverUrl: '',
   },
@@ -90,7 +91,7 @@ const FIXTURES: SearchResult[] = [
     kind: 'game',
     title: 'Space Cruiser Tactics',
     year: 2022,
-    genres: ['Strategy'],
+    genres: ['Estratégia'],
     synopsis: 'Command a garage-built spaceship.',
     coverUrl: '',
   },
@@ -105,8 +106,11 @@ export class FixtureCatalog implements TitleCatalog {
   }
 
   /** The same single page for every list. */
-  async browse(_list: BrowseList, page: number, genre?: number): Promise<BrowsePage> {
-    const name = genre === undefined || this.kind === 'game' ? undefined : genreName(this.kind, genre)
+  async browse(_list: BrowseList, page: number, genre?: number | string): Promise<BrowsePage> {
+    let name: string | undefined
+    if (genre !== undefined) {
+      name = this.kind === 'game' ? gameGenreName(String(genre)) : genreName(this.kind, Number(genre))
+    }
     const results = this.all().filter((item) => !name || item.genres.includes(name))
     return { results: page === 1 ? results : [], page, totalPages: 1 }
   }

@@ -7,7 +7,7 @@ import { StarRating } from '../components/StarRating'
 import { StatCard } from '../components/StatCard'
 import { WorkCover } from '../components/WorkCover'
 import { averageForWork, memberStats, reviewsByMember } from '../domain/stats'
-import type { Review, TitleKind, Work } from '../domain/types'
+import type { Review, WorkKind, Work } from '../domain/types'
 import { useCatalog } from '../state/useCatalog'
 import { GENRES, genreUrl } from '../titles/genres'
 import type { BrowseList, ServerWork } from '../titles/TitlesApi'
@@ -21,13 +21,13 @@ const FEED_LIMIT = 6
 
 interface ShelfSpec {
   title: string
-  kind: TitleKind
+  kind: WorkKind
   list: BrowseList
-  genre?: number
+  genre?: number | string
 }
 
-const CATEGORIES: ShelfSpec[] = (['movie', 'series'] as const).flatMap((kind) =>
-  GENRES[kind].map(({ id, shelf }) => ({ title: shelf, kind, list: 'popular' as const, genre: id })),
+const CATEGORIES: ShelfSpec[] = (['movie', 'series', 'game'] as const).flatMap((kind) =>
+  GENRES[kind].flatMap(({ id, shelf }) => (shelf ? [{ title: shelf, kind, list: 'popular' as const, genre: id }] : [])),
 )
 
 const SHELVES: ShelfSpec[] = [
@@ -40,7 +40,7 @@ const linkFor = (work: Work) => {
   return ref ? titleUrl(ref) : `/works/${work.id}`
 }
 
-/** Home: what is trending on TMDB, the group's latest ratings and your numbers. */
+/** Home: what is trending on TMDB and RAWG, the group's latest ratings and your numbers. */
 export function DashboardPage() {
   const { snapshot, currentMemberId } = useCatalog()
   const mine = memberStats(reviewsByMember(snapshot.reviews, currentMemberId), snapshot.works)
@@ -54,6 +54,7 @@ export function DashboardPage() {
 
       <TrendingMovies />
       <LazyShelf title="Séries em alta" kind="series" list="trending" />
+      <LazyShelf title="Jogos em alta" kind="game" list="trending" />
       {CATEGORIES.map((shelf) => (
         <LazyShelf key={shelf.title} {...shelf} />
       ))}

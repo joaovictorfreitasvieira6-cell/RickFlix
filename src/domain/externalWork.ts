@@ -11,6 +11,8 @@ export interface ExternalWorkResult {
   genres: string[]
   synopsis: string
   coverUrl: string
+  /** Games only, and only in a title's details. */
+  platforms?: string[]
 }
 
 /** Stable key identifying a work in an external catalog. */
