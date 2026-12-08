@@ -1,13 +1,22 @@
 import type { CatalogSnapshot, Member, ProfilePatch, Review, WatchEntry, Work } from '../domain/types'
 import { sanitizeSnapshot } from './snapshotGuard'
-import { isAlreadyImported } from '../domain/externalWork'
+import { findExternal } from '../domain/externalWork'
 
 /**
  * The only way the UI reads and writes data. Swap the implementation (for example for an HTTP backend)
  * without touching components or hooks. Writes never throw: if the browser cannot save, the change stays
  * in memory and lastSaveFailed() reports it.
  */
+/** Changes the server accepted for a title. `watch: null` takes it off the list. */
+export interface MirrorChange {
+  review?: { rating: number; text: string }
+  watch?: WatchEntry['status'] | null
+}
+
 export interface CatalogRepository {
+  /** Copies a title the server saved into this browser. Temporary, see services/titleSync.ts. */
+  mirrorTitle(work: Work, memberId: string, change: MirrorChange): void
+  removeMirroredWatch(memberId: string, ref: { kind: Work['kind']; externalId: string }): void
   load(): CatalogSnapshot
   addWork(work: Omit<Work, 'id'>): Work
   importWork(work: Omit<Work, 'id'>): Work
@@ -47,11 +56,13 @@ export class LocalCatalogRepository implements CatalogRepository {
     seed: CatalogSnapshot,
     now: () => string = () => new Date().toISOString(),
     allowLocalHttp = false,
+    cleanStored: (snapshot: CatalogSnapshot) => CatalogSnapshot = (snapshot) => snapshot,
   ) {
     this.storage = storage
     this.now = now
     this.allowLocalHttp = allowLocalHttp
-    this.snapshot = this.readStored() ?? structuredClone(seed)
+    const stored = this.readStored()
+    this.snapshot = stored ? cleanStored(stored) : structuredClone(seed)
   }
 
   load(): CatalogSnapshot {
@@ -74,17 +85,40 @@ export class LocalCatalogRepository implements CatalogRepository {
    * save replaces the rating and text, keeps the id, and updates the date.
    */
   importWork(work: Omit<Work, 'id'>): Work {
-    if (
-      work.source &&
-      work.externalId &&
-      isAlreadyImported(this.snapshot.works, { source: work.source, externalId: work.externalId })
-    ) {
-      const existing = this.snapshot.works.find(
-        (item) => item.source === work.source && item.externalId === work.externalId,
-      )
-      if (existing) return existing
-    }
-    return this.addWork(work)
+    const existing =
+      work.source && work.externalId
+        ? findExternal(this.snapshot.works, { source: work.source, kind: work.kind, externalId: work.externalId })
+        : undefined
+    return existing ?? this.addWork(work)
+  }
+
+  mirrorTitle(work: Work, memberId: string, change: MirrorChange): void {
+    const ref =
+      work.source && work.externalId ? { source: work.source, kind: work.kind, externalId: work.externalId } : null
+    const existing = ref ? findExternal(this.snapshot.works, ref) : undefined
+    const workId = existing?.id ?? work.id
+    if (!existing) this.snapshot.works.push({ ...work })
+
+    if (change.review) this.addReview({ workId, memberId, ...change.review })
+    if (change.watch !== undefined) this.setMirroredWatch(workId, memberId, change.watch)
+    this.persist()
+  }
+
+  removeMirroredWatch(memberId: string, ref: { kind: Work['kind']; externalId: string }): void {
+    const work = findExternal(this.snapshot.works, { source: 'tmdb', ...ref })
+    if (!work) return
+    this.setMirroredWatch(work.id, memberId, null)
+    this.persist()
+  }
+
+  private setMirroredWatch(workId: string, memberId: string, status: WatchEntry['status'] | null): void {
+    const mine = (entry: WatchEntry) => entry.workId === workId && entry.memberId === memberId
+    const entry = this.snapshot.watchlist.find(mine)
+    if (status === null) this.snapshot.watchlist = this.snapshot.watchlist.filter((item) => !mine(item))
+    else if (entry) entry.status = status
+    else this.addWatchEntry({ workId, memberId })
+    const saved = this.snapshot.watchlist.find(mine)
+    if (saved && status) saved.status = status
   }
 
   addReview(review: Omit<Review, 'id' | 'createdAt'>): Review {

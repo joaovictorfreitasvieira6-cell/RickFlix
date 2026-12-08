@@ -10,7 +10,7 @@ type Dict = Record<string, unknown>
 const isRecord = (value: unknown): value is Dict => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isText = (value: unknown): value is string => typeof value === 'string'
 const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(isText)
-const isKind = (value: unknown): value is WorkKind => value === 'movie' || value === 'game'
+const isKind = (value: unknown): value is WorkKind => value === 'movie' || value === 'series' || value === 'game'
 const isDate = (value: unknown): value is string => isText(value) && !Number.isNaN(Date.parse(value))
 const isRating = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5

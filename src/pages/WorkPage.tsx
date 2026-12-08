@@ -1,4 +1,6 @@
-import { Link, useParams } from 'react-router-dom'
+import { KIND_LABELS } from '../domain/kinds'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { titleRef, titleUrl } from '../titles/titlePaths'
 import { useCatalog } from '../state/useCatalog'
 import { averageRating, ratingDistribution, reviewsForWork } from '../domain/stats'
 import { WorkCover } from '../components/WorkCover'
@@ -23,6 +25,10 @@ export function WorkPage() {
     )
   }
 
+  // TMDB titles have one page, which reads and writes on the server.
+  const ref = titleRef(work)
+  if (ref) return <Navigate to={titleUrl(ref)} replace />
+
   const workReviews = reviewsForWork(snapshot.reviews, work.id)
   const mine = workReviews.find((review) => review.memberId === currentMemberId)
   const friendReviews = workReviews.filter((review) => review.memberId !== currentMemberId)
@@ -35,7 +41,7 @@ export function WorkPage() {
         <div>
           <h1>{work.title}</h1>
           <p className="muted">
-            {work.year ?? 'Ano desconhecido'} · {work.kind === 'movie' ? 'Filme' : 'Jogo'} · adicionada por{' '}
+            {work.year ?? 'Ano desconhecido'} · {KIND_LABELS[work.kind]} · adicionada por{' '}
             {snapshot.members.find((m) => m.id === work.createdBy)?.name ?? '—'}
           </p>
           <ul className="tags" aria-label="Gêneros">
@@ -63,7 +69,9 @@ export function WorkPage() {
             key={mine?.id ?? 'new'}
             initialRating={mine?.rating ?? 0}
             initialText={mine?.text ?? ''}
-            onSubmit={(rating, text) => addReview(work.id, rating, text)}
+            onSubmit={(rating, text) => {
+              addReview(work.id, rating, text)
+            }}
           />
         </section>
 

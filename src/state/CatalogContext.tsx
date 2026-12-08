@@ -4,6 +4,8 @@ import type { CatalogSnapshot } from '../domain/types'
 import { CatalogContext, type CatalogContextValue } from './catalogStore'
 import { useSession } from '../auth/useSession'
 import { withSignedInName } from './memberIdentity'
+import { TitleSync } from '../services/titleSync'
+import { useTitlesApi } from '../titles/titlesStore'
 
 interface CatalogProviderProps {
   repository: CatalogRepository
@@ -24,23 +26,15 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
     setStorageError(repository.lastSaveFailed() ? STORAGE_FULL_MESSAGE : null)
   }, [repository])
 
-  const addWork = useCallback<CatalogContextValue['addWork']>(
-    (work) => {
-      const created = repository.addWork({ ...work, createdBy: currentMemberId })
-      refresh()
-      return created
-    },
-    [repository, currentMemberId, refresh],
-  )
-
-  const importWork = useCallback<CatalogContextValue['importWork']>(
-    (work) => {
-      const saved = repository.importWork({ ...work, createdBy: currentMemberId })
-      refresh()
-      return saved
-    },
-    [repository, currentMemberId, refresh],
-  )
+  const api = useTitlesApi()
+  const titles = useMemo<CatalogContextValue['titles']>(() => {
+    const sync = new TitleSync(api, repository, currentMemberId)
+    return {
+      saveReview: (ref, rating, text) => sync.saveReview(ref, rating, text).then(refresh),
+      saveWatch: (ref, status) => sync.saveWatch(ref, status).then(refresh),
+      removeWatch: (ref) => sync.removeWatch(ref).then(refresh),
+    }
+  }, [api, repository, currentMemberId, refresh])
 
   const addReview = useCallback<CatalogContextValue['addReview']>(
     (workId, rating, text) => {
@@ -90,8 +84,7 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
       snapshot,
       currentMemberId,
       storageError,
-      addWork,
-      importWork,
+      titles,
       addReview,
       addToWatchlist,
       setWatchStatus,
@@ -102,8 +95,7 @@ export function CatalogProvider({ repository, currentMemberId, children }: Catal
       snapshot,
       currentMemberId,
       storageError,
-      addWork,
-      importWork,
+      titles,
       addReview,
       addToWatchlist,
       setWatchStatus,

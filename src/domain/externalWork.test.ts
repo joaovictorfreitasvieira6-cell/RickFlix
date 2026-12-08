@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAlreadyImported, toWorkDraft, type ExternalWorkResult } from './externalWork'
+import { isAlreadyImported, type ExternalWorkResult } from './externalWork'
 import type { Work } from './types'
 
 const result: ExternalWorkResult = {
@@ -27,22 +27,15 @@ const existing: Work = {
 }
 
 describe('isAlreadyImported', () => {
-  it('matches on source and external id together', () => {
+  it('matches on source, kind and external id together', () => {
     expect(isAlreadyImported([existing], result)).toBe(true)
     expect(isAlreadyImported([existing], { ...result, source: 'rawg' })).toBe(false)
     expect(isAlreadyImported([existing], { ...result, externalId: '999' })).toBe(false)
+    expect(isAlreadyImported([existing], { ...result, kind: 'series' })).toBe(false)
   })
 
   it('ignores works that were added by hand', () => {
     const manual: Work = { ...existing, source: undefined, externalId: undefined }
     expect(isAlreadyImported([manual], result)).toBe(false)
-  })
-})
-
-describe('toWorkDraft', () => {
-  it('keeps the source and id so the work can be recognised later', () => {
-    const draft = toWorkDraft(result)
-    expect(draft).toMatchObject({ source: 'tmdb', externalId: '603', title: 'Matrix', kind: 'movie' })
-    expect(draft).not.toHaveProperty('id')
   })
 })

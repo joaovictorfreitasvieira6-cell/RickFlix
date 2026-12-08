@@ -1,123 +1,165 @@
-import { useMemo, useState } from 'react'
-import { useCatalog } from '../state/useCatalog'
-import {
-  DEFAULT_FILTER,
-  listGenres,
-  listYears,
-  queryCatalog,
-  type CatalogFilter,
-  type SortOrder,
-} from '../domain/filters'
-import { averageForWork } from '../domain/stats'
-import { WorkCard } from '../components/WorkCard'
-import type { WorkKind } from '../domain/types'
-import { searchWorks } from '../domain/search'
+import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { LoadError } from '../components/LoadError'
+import { PosterGrid } from '../components/PosterGrid'
+import type { ExternalWorkResult } from '../domain/externalWork'
+import type { TitleKind } from '../domain/types'
+import { useWorkSearch } from '../search/useWorkSearch'
+import type { BrowseList, BrowsePage } from '../titles/TitlesApi'
+import { useTitlesApi } from '../titles/titlesStore'
+import { messageOf, useLoad } from '../titles/useLoad'
 
-const SORT_LABELS: Record<SortOrder, string> = {
-  'rating-desc': 'Maior nota',
-  'rating-asc': 'Menor nota',
-  'year-desc': 'Mais recentes',
-  'title-asc': 'Título (A-Z)',
+const TABS: Array<{ kind: TitleKind; label: string }> = [
+  { kind: 'movie', label: 'Filmes' },
+  { kind: 'series', label: 'Séries' },
+]
+
+const LISTS: Record<BrowseList, string> = {
+  trending: 'Em alta',
+  popular: 'Populares',
+  top_rated: 'Mais bem avaliados',
 }
 
-/** Catalog with filters for kind, genre and year, and sorting by rating. */
+const MIN_QUERY = 2
+
+/** Films and series straight from TMDB. Tab, list and search stay in the address, so "back" returns to them. */
 export function ExplorePage() {
-  const { snapshot } = useCatalog()
-  const [filter, setFilter] = useState<CatalogFilter>(DEFAULT_FILTER)
-  const [query, setQuery] = useState('')
+  const [params, setParams] = useSearchParams()
+  const kind: TitleKind = params.get('tipo') === 'series' ? 'series' : 'movie'
+  const requested = params.get('lista') ?? ''
+  const list: BrowseList = requested in LISTS ? (requested as BrowseList) : 'trending'
+  const query = (params.get('busca') ?? '').trim()
+  const [typed, setTyped] = useState(query)
 
-  const genres = useMemo(() => listGenres(snapshot.works), [snapshot.works])
-  const years = useMemo(() => listYears(snapshot.works), [snapshot.works])
-  const results = useMemo(
-    () => searchWorks(queryCatalog(snapshot.works, snapshot.reviews, filter), query),
-    [snapshot.works, snapshot.reviews, filter, query],
-  )
+  function update(changes: Record<string, string>) {
+    const next = new URLSearchParams(params)
+    Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)))
+    setParams(next, { replace: true })
+  }
 
-  function update<K extends keyof CatalogFilter>(key: K, value: CatalogFilter[K]) {
-    setFilter((current) => ({ ...current, [key]: value }))
+  function handleSearch(event: FormEvent) {
+    event.preventDefault()
+    update({ busca: typed.trim().length >= MIN_QUERY ? typed.trim() : '' })
   }
 
   return (
     <div className="page">
       <header className="page__header">
         <h1>Explorar</h1>
-        <p className="muted">
-          {results.length} de {snapshot.works.length} obras
-        </p>
+        <p className="muted">Escolha uma capa para avaliar ou guardar na sua lista.</p>
       </header>
 
-      <label className="search-box">
-        <span className="visually-hidden">Buscar por título, gênero ou sinopse</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3" />
-        </svg>
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar por título, gênero ou sinopse"
-        />
-      </label>
-      <form className="filters" aria-label="Filtros do catálogo" onSubmit={(event) => event.preventDefault()}>
-        <label className="field">
-          <span>Tipo</span>
-          <select value={filter.kind} onChange={(event) => update('kind', event.target.value as WorkKind | 'all')}>
-            <option value="all">Todos</option>
-            <option value="movie">Filmes</option>
-            <option value="game">Jogos</option>
-          </select>
+      <form className="explore-search" onSubmit={handleSearch} role="search">
+        <label className="search-box">
+          <span className="visually-hidden">Buscar por título</span>
+          <input
+            type="search"
+            value={typed}
+            onChange={(event) => {
+              setTyped(event.target.value)
+              if (!event.target.value) update({ busca: '' })
+            }}
+            placeholder={kind === 'movie' ? 'Buscar filme' : 'Buscar série'}
+          />
         </label>
-        <label className="field">
-          <span>Gênero</span>
-          <select value={filter.genre} onChange={(event) => update('genre', event.target.value)}>
-            <option value="all">Todos</option>
-            {genres.map((genre) => (
-              <option key={genre} value={genre}>
-                {genre}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Ano</span>
-          <select
-            value={String(filter.year)}
-            onChange={(event) => update('year', event.target.value === 'all' ? 'all' : Number(event.target.value))}
-          >
-            <option value="all">Todos</option>
-            {years.map((year) => (
-              <option key={year} value={year}>
-                {year}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Ordenar por</span>
-          <select value={filter.sort} onChange={(event) => update('sort', event.target.value as SortOrder)}>
-            {(Object.keys(SORT_LABELS) as SortOrder[]).map((order) => (
-              <option key={order} value={order}>
-                {SORT_LABELS[order]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" className="button" onClick={() => setFilter(DEFAULT_FILTER)}>
-          Limpar filtros
+        <button type="submit" className="button button--primary">
+          Buscar
         </button>
       </form>
 
-      {results.length === 0 ? (
-        <p className="empty">Nenhuma obra com esses filtros.</p>
-      ) : (
-        <ul className="card-grid">
-          {results.map((work) => (
-            <li key={work.id}>
-              <WorkCard work={work} averageRating={averageForWork(snapshot.reviews, work.id)} />
-            </li>
+      <div className="explore-controls">
+        <div className="member-picker" role="group" aria-label="Tipo">
+          {TABS.map((tab) => (
+            <button
+              key={tab.kind}
+              type="button"
+              className={tab.kind === kind ? 'chip chip--active' : 'chip'}
+              aria-pressed={tab.kind === kind}
+              onClick={() => update({ tipo: tab.kind })}
+            >
+              {tab.label}
+            </button>
           ))}
-        </ul>
+        </div>
+        {!query && (
+          <label className="field">
+            <span className="visually-hidden">Lista</span>
+            <select value={list} onChange={(event) => update({ lista: event.target.value })}>
+              {(Object.keys(LISTS) as BrowseList[]).map((value) => (
+                <option key={value} value={value}>
+                  {LISTS[value]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+
+      {query ? (
+        <SearchResults key={`${kind}:${query}`} kind={kind} query={query} />
+      ) : (
+        <BrowseResults key={`${kind}:${list}`} kind={kind} list={list} />
       )}
     </div>
   )
+}
+
+function SearchResults({ kind, query }: { kind: TitleKind; query: string }) {
+  const search = useWorkSearch()
+  const { data, error, loading, reload } = useLoad(() => search.search(kind, query))
+
+  if (error) return <LoadError message={error} onRetry={reload} />
+  if (loading || !data) return <p role="status">Buscando…</p>
+  if (data.length === 0) return <p className="empty">Nada encontrado para “{query}”.</p>
+  return <PosterGrid results={data} />
+}
+
+function BrowseResults({ kind, list }: { kind: TitleKind; list: BrowseList }) {
+  const api = useTitlesApi()
+  const first = useLoad(() => api.browse(kind, list, 1))
+  const [more, setMore] = useState<BrowsePage[]>([])
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [moreError, setMoreError] = useState<string | null>(null)
+
+  if (first.error) return <LoadError message={first.error} onRetry={first.reload} />
+  if (!first.data) return <p role="status">Carregando…</p>
+
+  const pages = [first.data, ...more]
+  const last = pages[pages.length - 1]
+  const results = unique(pages.flatMap((page) => page.results))
+  if (results.length === 0) return <p className="empty">Nada nesta lista agora.</p>
+
+  async function loadMore() {
+    setLoadingMore(true)
+    setMoreError(null)
+    try {
+      const next = await api.browse(kind, list, last.page + 1)
+      setMore((current) => [...current, next])
+    } catch (caught) {
+      setMoreError(messageOf(caught))
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
+  return (
+    <>
+      <PosterGrid results={results} />
+      {moreError && (
+        <p className="form__error" role="alert">
+          {moreError}
+        </p>
+      )}
+      {last.page < last.totalPages && (
+        <button type="button" className="button explore-more" onClick={loadMore} disabled={loadingMore}>
+          {loadingMore ? 'Carregando…' : 'Carregar mais'}
+        </button>
+      )}
+    </>
+  )
+}
+
+/** TMDB lists move while you page through them, so the same title can come twice. */
+function unique(results: ExternalWorkResult[]): ExternalWorkResult[] {
+  return [...new Map(results.map((result) => [result.externalId, result])).values()]
 }

@@ -1,3 +1,4 @@
+import { KIND_LABELS } from '../domain/kinds'
 import type { Work } from '../domain/types'
 import { hashString, monogramFor, motifFor, rays } from './engravingMotif'
 import { paletteFor } from './coverPalette'
@@ -72,7 +73,7 @@ export function EngravingCover({ work, className = '' }: EngravingCoverProps) {
   const PAPER = palette.line
   const GOLD = palette.accent
   const GROUND = palette.ground
-  const kindLabel = work.kind === 'movie' ? 'FILME' : 'JOGO'
+  const kindLabel = KIND_LABELS[work.kind].toUpperCase()
   return (
     <svg
       className={`work-cover work-cover--engraving ${className}`}
