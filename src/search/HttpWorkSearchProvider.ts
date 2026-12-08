@@ -30,7 +30,9 @@ export class HttpWorkSearchProvider implements WorkSearchProvider {
       throw new WorkSearchError(`A busca falhou (erro ${response.status}). Tente de novo ou cadastre manualmente.`)
     }
     const body: unknown = await response.json()
-    return Array.isArray(body) ? body.filter(isExternalWorkResult) : []
+    // The server answers `{ results: [...] }` (see contracts/search-response.json).
+    const results = (body as { results?: unknown } | null)?.results
+    return Array.isArray(results) ? results.filter(isExternalWorkResult) : []
   }
 }
 
@@ -48,7 +50,7 @@ export function isExternalWorkResult(value: unknown): value is ExternalWorkResul
     typeof item.externalId === 'string' &&
     (item.kind === 'movie' || item.kind === 'game') &&
     typeof item.title === 'string' &&
-    typeof item.year === 'number' &&
+    (typeof item.year === 'number' || item.year === null) &&
     Array.isArray(item.genres) &&
     typeof item.synopsis === 'string' &&
     typeof item.coverUrl === 'string'

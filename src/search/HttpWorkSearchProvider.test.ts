@@ -19,7 +19,7 @@ function fakeFetch(body: unknown, init: { ok?: boolean; status?: number } = {}) 
 
 describe('HttpWorkSearchProvider', () => {
   it('calls the proxy with the kind and an encoded query, and never a TMDB or RAWG address', async () => {
-    const fetchImpl = fakeFetch([])
+    const fetchImpl = fakeFetch({ results: [] })
     const provider = new HttpWorkSearchProvider('https://api.grupo.test', fetchImpl as unknown as FetchLike)
     await provider.search('movie', ' Interestelar & cia ')
     const calls = fetchImpl.mock.calls as unknown as Array<[string]>
@@ -31,7 +31,7 @@ describe('HttpWorkSearchProvider', () => {
   it('returns only well-formed results and drops malformed items', async () => {
     const provider = new HttpWorkSearchProvider(
       '',
-      fakeFetch([validItem, { title: 'sem id' }, null, 'x']) as unknown as FetchLike,
+      fakeFetch({ results: [validItem, { title: 'sem id' }, null, 'x'] }) as unknown as FetchLike,
     )
     const results = await provider.search('movie', 'matrix')
     expect(results).toHaveLength(1)

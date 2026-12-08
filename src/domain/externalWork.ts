@@ -6,7 +6,8 @@ export interface ExternalWorkResult {
   externalId: string
   kind: WorkKind
   title: string
-  year: number
+  /** Null when the external catalog does not know the release year. */
+  year: number | null
   genres: string[]
   synopsis: string
   coverUrl: string

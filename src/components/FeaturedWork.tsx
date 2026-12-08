@@ -18,7 +18,7 @@ export function FeaturedWork({ work, averageRating, reviewCount }: FeaturedWorkP
       </div>
       <div className="featured__body">
         <p className="featured__kind">
-          {work.kind === 'movie' ? 'Filme' : 'Jogo'} · {work.year}
+          {work.kind === 'movie' ? 'Filme' : 'Jogo'} · {work.year ?? 'Ano desconhecido'}
         </p>
         <h2 id="featured-title" className="featured__title">
           {work.title}

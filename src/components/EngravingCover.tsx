@@ -110,7 +110,8 @@ export function EngravingCover({ work, className = '' }: EngravingCoverProps) {
         letterSpacing="3"
         fill={GOLD}
       >
-        {kindLabel} · {work.year}
+        {kindLabel}
+        {work.year === null ? '' : ` · ${work.year}`}
       </text>
     </svg>
   )

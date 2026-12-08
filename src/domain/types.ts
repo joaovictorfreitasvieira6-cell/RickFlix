@@ -6,7 +6,8 @@ export interface Work {
   id: string
   kind: WorkKind
   title: string
-  year: number
+  /** Null when the external catalog does not know the release year. */
+  year: number | null
   genres: string[]
   synopsis: string
   /** Cover image URL. Empty string shows a placeholder, so no copyrighted art ships in the repo. */

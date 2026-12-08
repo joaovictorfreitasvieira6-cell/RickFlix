@@ -20,7 +20,12 @@ export type WorkDraft = Omit<Work, 'id' | 'createdBy'>
  */
 export function validateWorkDraft(draft: WorkDraft, currentYear: number, allowLocalHttp = false): string | null {
   if (!draft.title.trim()) return 'Informe o título.'
-  if (!Number.isInteger(draft.year) || draft.year < MIN_WORK_YEAR || draft.year > currentYear + 1) {
+  if (
+    draft.year === null ||
+    !Number.isInteger(draft.year) ||
+    draft.year < MIN_WORK_YEAR ||
+    draft.year > currentYear + 1
+  ) {
     return `Informe um ano entre ${MIN_WORK_YEAR} e ${currentYear + 1}.`
   }
   if (draft.genres.length === 0) return 'Informe pelo menos um gênero.'

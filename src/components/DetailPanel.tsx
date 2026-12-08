@@ -25,7 +25,7 @@ export function DetailPanel({ work, reviews, currentMemberId }: DetailPanelProps
       <WorkCover work={work} className="detail-panel__cover" />
       <div className="detail-panel__body">
         <h2 id="detail-title">
-          {work.title} <span className="muted">({work.year})</span>
+          {work.title} <span className="muted">({work.year ?? 'Ano desconhecido'})</span>
         </h2>
         <ul className="tags" aria-label="Gêneros">
           <li className="tag tag--kind">{work.kind === 'movie' ? 'Filme' : 'Jogo'}</li>
