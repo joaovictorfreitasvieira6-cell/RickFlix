@@ -1,0 +1,19 @@
+# PostgreSQL + Drizzle, Redis e hospedagem Docker self-hosted na V1
+
+O protótipo inicial do RickFlix usa `node:sqlite` local no backend Fastify 5 + Node 24, o que limita concorrência, evolução de schema para comunidade aberta (**Threads**, **Upvotes**, **Círculos**, OAuth) e paridade com produção. Para a V1, adotamos **PostgreSQL** acessado via **`drizzle-orm` + `drizzle-kit` + `pg`** (com migrações `.sql` versionadas em Git) e **Redis** via **`ioredis`** em uma stack **100% containerizada com Docker Compose** (SPA React servida por reverse proxy Caddy/Nginx na mesma origem de `/api/*`, Fastify 5, PostgreSQL e Redis), rodando inicialmente self-hosted em um **Raspberry Pi (ARM64)** com **Jenkins** para CI/CD e **Cloudflare Tunnel (`cloudflared`)** para exposição pública — projetada para migrar 1:1 para uma **VPS** quando usuários e contribuidores crescerem.
+
+## Considered Options
+
+- **Manter `node:sqlite` (em produção ou como fallback de testes):** descartado para eliminar divergência de dialeto SQL e manutenção dupla de repositórios quando novas entidades entrarem.
+- **PaaS gerenciado na V1 (Cloudflare Workers + Fly.io `gru` + Neon + Upstash, ou Railway Hobby):** boas opções de produção gerenciada avaliadas na pesquisa [#5](https://github.com/joaovictorfreitasvieira6-cell/RickFlix/issues/5), mas postergadas porque o Raspberry Pi elimina custo recorrente na fase inicial de auto-teste sem criar lock-in de provedor (tudo usa `DATABASE_URL` e `REDIS_URL` padrão).
+- **Reescrever o backend em FastAPI (Python):** descartado porque o `server/` já possui base testada em Fastify 5 + Node 24 + Zod, TypeScript ponta a ponta simplifica contratos com o React e onboarding de contribuidores, roda leve em ARM64 e não há dependência de ML/IA na V1.
+- **`kysely` + `pg` ou `pg` puro:** descartados em favor de `drizzle-orm` + `drizzle-kit`, que combinam queries SQL-like tipadas com geração de migrações `.sql` revisáveis em Git.
+
+## Consequences
+
+- **`node:sqlite` será removido por completo:** desenvolvimento local e CI passam a testar contra PostgreSQL real via Docker Compose e service containers no GitHub Actions.
+- **Repositórios `async` e alinhamento de vocabulário:** `server/src/repositories/interfaces.ts` evolui para métodos assíncronos e a tabela `members` passa a ser `users` no schema PostgreSQL, alinhada ao termo canônico **Usuário** em `GLOSSARY.md`.
+- **Mesma origem e cookies OAuth:** servir a SPA em `/` e `/api/*` atrás do mesmo reverse proxy (Caddy/Nginx) elimina CORS em produção e evita problemas de `SameSite` / Public Suffix List para cookies `HttpOnly; Secure; SameSite=Lax`; o `TRUST_PROXY` do Fastify deve refletir a contagem exata de hops (Cloudflare Tunnel + reverse proxy).
+- **Redis estritamente volátil e com escopo restrito na V1:** o container Redis roda com `maxmemory` explícito (`128mb`–`256mb`), `maxmemory-policy allkeys-lru` e sem persistência RDB/AOF (protegendo RAM e disco do Raspberry Pi), atendendo apenas três namespaces isolados: `rickflix:rl:` (rate-limit), `rickflix:oauth:` (estado efêmero PKCE/`state`/onboarding via `GETDEL`) e `rickflix:search:` (cache externo TMDB/RAWG). Sessões duráveis e dados de domínio ficam exclusivamente no PostgreSQL.
+- **Degradação explícita em falha do Redis:** timeouts curtos (`connectTimeout: 500` ms, `maxRetriesPerRequest: 1`), **fail-open** no `@fastify/rate-limit` (`skipOnError: true`) e no cache de busca externa, e **fail-closed** (`503`) no fluxo de login OAuth.
+- **Deploy, migrações e backups sob responsabilidade operacional:** imagens devem ser compatíveis com ARM64 e x86_64; migrações `.sql` rodam como etapa pré-subida no pipeline do Jenkins (nunca `drizzle-kit push` em produção); dados do PostgreSQL ficam em volume Docker dedicado com rotina agendada de `pg_dump` comprimido fora do container.
