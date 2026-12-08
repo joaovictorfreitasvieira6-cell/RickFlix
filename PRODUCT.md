@@ -54,7 +54,7 @@ Diferente de catálogos centrados apenas em diário/nota (Letterboxd, Backloggd)
 - **Nome atual:** RickFlix (marcado como provisório até confirmação final).
 - **Idioma:** Português do Brasil (PT-BR) como idioma primário de toda a interface.
 - **Ambição autoral:** Todas as telas devem carregar identidade artística forte e consistente, estruturada por um Design System durável (sem aparência genérica de template padrão).
-- **Referência visual vinculante:** Direção artística inspirada em **Metal Gear** e na obra de **Yoji Shinkawa** (incluindo linguagem visual/UI de Metal Gear).
+- **Referência visual vinculante:** Mesclagem com **peso principal em Rick and Morty** combinada a **traços secundários de Metal Gear / Yoji Shinkawa** (direção artística autoral, não template genérico).
 
 ## Evidence on Hand
 
