@@ -12,14 +12,17 @@ const isText = (value: unknown): value is string => typeof value === 'string'
 const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(isText)
 const isKind = (value: unknown): value is WorkKind => value === 'movie' || value === 'game'
 const isDate = (value: unknown): value is string => isText(value) && !Number.isNaN(Date.parse(value))
-const isRating = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5
+const isRating = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5
 
 function toMember(value: unknown, allowLocalHttp: boolean): Member | null {
   if (!isRecord(value) || !isText(value.id) || !isText(value.name) || !isText(value.handle)) return null
   const member: Member = { id: value.id, name: value.name, handle: value.handle }
   // Profile fields are optional. An unsafe picture is dropped, not the whole member.
-  if (isText(value.avatarUrl) && value.avatarUrl !== '' && isSafeImageUrl(value.avatarUrl, allowLocalHttp)) member.avatarUrl = value.avatarUrl
-  if (isText(value.bannerUrl) && value.bannerUrl !== '' && isSafeImageUrl(value.bannerUrl, allowLocalHttp)) member.bannerUrl = value.bannerUrl
+  if (isText(value.avatarUrl) && value.avatarUrl !== '' && isSafeImageUrl(value.avatarUrl, allowLocalHttp))
+    member.avatarUrl = value.avatarUrl
+  if (isText(value.bannerUrl) && value.bannerUrl !== '' && isSafeImageUrl(value.bannerUrl, allowLocalHttp))
+    member.bannerUrl = value.bannerUrl
   if (isStringList(value.topMovieIds)) member.topMovieIds = value.topMovieIds
   if (isStringList(value.topGameIds)) member.topGameIds = value.topGameIds
   return member
@@ -62,9 +65,12 @@ function toWatchEntry(value: unknown): WatchEntry | null {
 export function sanitizeSnapshot(value: unknown, allowLocalHttp = false): CatalogSnapshot | null {
   if (!isRecord(value)) return null
   const { members, works, reviews, watchlist } = value
-  if (!Array.isArray(members) || !Array.isArray(works) || !Array.isArray(reviews) || !Array.isArray(watchlist)) return null
+  if (!Array.isArray(members) || !Array.isArray(works) || !Array.isArray(reviews) || !Array.isArray(watchlist))
+    return null
 
-  const checkedMembers = members.map((item) => toMember(item, allowLocalHttp)).filter((item): item is Member => item !== null)
+  const checkedMembers = members
+    .map((item) => toMember(item, allowLocalHttp))
+    .filter((item): item is Member => item !== null)
   if (checkedMembers.length === 0) return null
   const checkedWorks = works.map((item) => toWork(item, allowLocalHttp)).filter((item): item is Work => item !== null)
 

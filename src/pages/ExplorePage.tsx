@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useCatalog } from '../state/useCatalog'
-import { DEFAULT_FILTER, listGenres, listYears, queryCatalog, type CatalogFilter, type SortOrder } from '../domain/filters'
+import {
+  DEFAULT_FILTER,
+  listGenres,
+  listYears,
+  queryCatalog,
+  type CatalogFilter,
+  type SortOrder,
+} from '../domain/filters'
 import { averageForWork } from '../domain/stats'
 import { WorkCard } from '../components/WorkCard'
 import type { WorkKind } from '../domain/types'
@@ -34,13 +41,22 @@ export function ExplorePage() {
     <div className="page">
       <header className="page__header">
         <h1>Explorar</h1>
-        <p className="muted">{results.length} de {snapshot.works.length} obras</p>
+        <p className="muted">
+          {results.length} de {snapshot.works.length} obras
+        </p>
       </header>
 
       <label className="search-box">
         <span className="visually-hidden">Buscar por título, gênero ou sinopse</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3" /></svg>
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por título, gênero ou sinopse" />
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4.3-4.3" />
+        </svg>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Buscar por título, gênero ou sinopse"
+        />
       </label>
       <form className="filters" aria-label="Filtros do catálogo" onSubmit={(event) => event.preventDefault()}>
         <label className="field">
@@ -55,38 +71,53 @@ export function ExplorePage() {
           <span>Gênero</span>
           <select value={filter.genre} onChange={(event) => update('genre', event.target.value)}>
             <option value="all">Todos</option>
-            {genres.map((genre) => <option key={genre} value={genre}>{genre}</option>)}
+            {genres.map((genre) => (
+              <option key={genre} value={genre}>
+                {genre}
+              </option>
+            ))}
           </select>
         </label>
         <label className="field">
           <span>Ano</span>
-          <select value={String(filter.year)} onChange={(event) => update('year', event.target.value === 'all' ? 'all' : Number(event.target.value))}>
+          <select
+            value={String(filter.year)}
+            onChange={(event) => update('year', event.target.value === 'all' ? 'all' : Number(event.target.value))}
+          >
             <option value="all">Todos</option>
-            {years.map((year) => <option key={year} value={year}>{year}</option>)}
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
           </select>
         </label>
         <label className="field">
           <span>Ordenar por</span>
           <select value={filter.sort} onChange={(event) => update('sort', event.target.value as SortOrder)}>
             {(Object.keys(SORT_LABELS) as SortOrder[]).map((order) => (
-              <option key={order} value={order}>{SORT_LABELS[order]}</option>
+              <option key={order} value={order}>
+                {SORT_LABELS[order]}
+              </option>
             ))}
           </select>
         </label>
-        <button type="button" className="button" onClick={() => setFilter(DEFAULT_FILTER)}>Limpar filtros</button>
+        <button type="button" className="button" onClick={() => setFilter(DEFAULT_FILTER)}>
+          Limpar filtros
+        </button>
       </form>
 
-      {results.length === 0
-        ? <p className="empty">Nenhuma obra com esses filtros.</p>
-        : (
-          <ul className="card-grid">
-            {results.map((work) => (
-              <li key={work.id}>
-                <WorkCard work={work} averageRating={averageForWork(snapshot.reviews, work.id)} />
-              </li>
-            ))}
-          </ul>
-        )}
+      {results.length === 0 ? (
+        <p className="empty">Nenhuma obra com esses filtros.</p>
+      ) : (
+        <ul className="card-grid">
+          {results.map((work) => (
+            <li key={work.id}>
+              <WorkCard work={work} averageRating={averageForWork(snapshot.reviews, work.id)} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

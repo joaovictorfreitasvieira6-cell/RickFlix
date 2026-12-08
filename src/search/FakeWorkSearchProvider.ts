@@ -18,6 +18,24 @@ export class FakeWorkSearchProvider implements WorkSearchProvider {
 
 /** Sample results with fictional-safe data and no artwork. */
 export const FAKE_RESULTS: ExternalWorkResult[] = [
-  { source: 'tmdb', externalId: '603', kind: 'movie', title: 'Matrix de Teste', year: 1999, genres: ['Ficção científica'], synopsis: 'Exemplo.', coverUrl: '' },
-  { source: 'rawg', externalId: '3498', kind: 'game', title: 'Jogo de Teste', year: 2013, genres: ['Ação'], synopsis: 'Exemplo.', coverUrl: '' },
+  {
+    source: 'tmdb',
+    externalId: '603',
+    kind: 'movie',
+    title: 'Matrix de Teste',
+    year: 1999,
+    genres: ['Ficção científica'],
+    synopsis: 'Exemplo.',
+    coverUrl: '',
+  },
+  {
+    source: 'rawg',
+    externalId: '3498',
+    kind: 'game',
+    title: 'Jogo de Teste',
+    year: 2013,
+    genres: ['Ação'],
+    synopsis: 'Exemplo.',
+    coverUrl: '',
+  },
 ]

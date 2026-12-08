@@ -14,8 +14,12 @@ import { SignedIn } from '../test/signedInClient'
 
 class MemoryStorage {
   private data = new Map<string, string>()
-  getItem(key: string) { return this.data.get(key) ?? null }
-  setItem(key: string, value: string) { this.data.set(key, value) }
+  getItem(key: string) {
+    return this.data.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value)
+  }
 }
 
 function renderApp(storage: MemoryStorage, provider: WorkSearchProvider = new FakeWorkSearchProvider()) {
@@ -24,9 +28,10 @@ function renderApp(storage: MemoryStorage, provider: WorkSearchProvider = new Fa
   return render(
     <SignedIn>
       <SearchProvider provider={provider}>
-      <App repository={repository} />
-    </SearchProvider>,
-    </SignedIn>
+        <App repository={repository} />
+      </SearchProvider>
+      ,
+    </SignedIn>,
   )
 }
 
@@ -76,9 +81,10 @@ describe('WorkSearchPanel states', () => {
     return render(
       <SignedIn>
         <SearchProvider provider={provider}>
-        <WorkSearchPanel works={[]} onImport={onImport} />
-      </SearchProvider>,
-      </SignedIn>
+          <WorkSearchPanel works={[]} onImport={onImport} />
+        </SearchProvider>
+        ,
+      </SignedIn>,
     )
   }
 
@@ -92,7 +98,9 @@ describe('WorkSearchPanel states', () => {
 
   it('shows the error message when the backend fails', async () => {
     const failing: WorkSearchProvider = {
-      search: async (_kind: WorkKind, _query: string) => { throw new WorkSearchError('A busca falhou (erro 500).') },
+      search: async (_kind: WorkKind, _query: string) => {
+        throw new WorkSearchError('A busca falhou (erro 500).')
+      },
     }
     panel(failing)
     const user = userEvent.setup()
@@ -103,7 +111,12 @@ describe('WorkSearchPanel states', () => {
 
   it('does not search for an empty query', async () => {
     let calls = 0
-    const counting: WorkSearchProvider = { search: async () => { calls += 1; return [] } }
+    const counting: WorkSearchProvider = {
+      search: async () => {
+        calls += 1
+        return []
+      },
+    }
     panel(counting)
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Buscar' }))

@@ -3,13 +3,27 @@ import { isAlreadyImported, toWorkDraft, type ExternalWorkResult } from './exter
 import type { Work } from './types'
 
 const result: ExternalWorkResult = {
-  source: 'tmdb', externalId: '603', kind: 'movie', title: 'Matrix', year: 1999,
-  genres: ['Ação'], synopsis: 'x', coverUrl: 'https://image.example/matrix.jpg',
+  source: 'tmdb',
+  externalId: '603',
+  kind: 'movie',
+  title: 'Matrix',
+  year: 1999,
+  genres: ['Ação'],
+  synopsis: 'x',
+  coverUrl: 'https://image.example/matrix.jpg',
 }
 
 const existing: Work = {
-  id: 'work-1', kind: 'movie', title: 'Matrix', year: 1999, genres: [], synopsis: '', coverUrl: '',
-  createdBy: 'ana', source: 'tmdb', externalId: '603',
+  id: 'work-1',
+  kind: 'movie',
+  title: 'Matrix',
+  year: 1999,
+  genres: [],
+  synopsis: '',
+  coverUrl: '',
+  createdBy: 'ana',
+  source: 'tmdb',
+  externalId: '603',
 }
 
 describe('isAlreadyImported', () => {

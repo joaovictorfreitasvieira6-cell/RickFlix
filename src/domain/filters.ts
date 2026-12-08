@@ -24,10 +24,11 @@ export function listYears(works: Work[]): number[] {
 
 /** Keeps the works that match every active filter. */
 export function applyFilter(works: Work[], filter: CatalogFilter): Work[] {
-  return works.filter((work) =>
-    (filter.kind === 'all' || work.kind === filter.kind)
-    && (filter.genre === 'all' || work.genres.includes(filter.genre))
-    && (filter.year === 'all' || work.year === filter.year),
+  return works.filter(
+    (work) =>
+      (filter.kind === 'all' || work.kind === filter.kind) &&
+      (filter.genre === 'all' || work.genres.includes(filter.genre)) &&
+      (filter.year === 'all' || work.year === filter.year),
   )
 }
 

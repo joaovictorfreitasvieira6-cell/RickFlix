@@ -26,7 +26,16 @@ describe('search service', () => {
   it('normalizes TMDB results', async () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
-        results: [{ id: 603, title: 'The Matrix', release_date: '1999-03-31', genre_ids: [28, 878], overview: 'Neo.', poster_path: '/abc.jpg' }],
+        results: [
+          {
+            id: 603,
+            title: 'The Matrix',
+            release_date: '1999-03-31',
+            genre_ids: [28, 878],
+            overview: 'Neo.',
+            poster_path: '/abc.jpg',
+          },
+        ],
       }),
     )
     const [movie] = await createSearchService({ tmdbApiKey: TMDB_KEY }, fetchFn).search('movie', 'matrix')
@@ -49,13 +58,25 @@ describe('search service', () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
         results: [
-          { id: 3498, name: 'GTA V', released: '2013-09-17', genres: [{ name: 'Action' }], background_image: 'https://media.rawg.io/x.jpg' },
+          {
+            id: 3498,
+            name: 'GTA V',
+            released: '2013-09-17',
+            genres: [{ name: 'Action' }],
+            background_image: 'https://media.rawg.io/x.jpg',
+          },
           { id: 1, name: 'Old', released: null, genres: [], background_image: 'javascript:alert(1)' },
         ],
       }),
     )
     const games = await createSearchService({ rawgApiKey: RAWG_KEY }, fetchFn).search('game', 'gta')
-    expect(games[0]).toMatchObject({ source: 'rawg', externalId: '3498', year: 2013, genres: ['Action'], coverUrl: 'https://media.rawg.io/x.jpg' })
+    expect(games[0]).toMatchObject({
+      source: 'rawg',
+      externalId: '3498',
+      year: 2013,
+      genres: ['Action'],
+      coverUrl: 'https://media.rawg.io/x.jpg',
+    })
     expect(games[1]).toMatchObject({ year: null, coverUrl: '' })
   })
 })

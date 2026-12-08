@@ -66,8 +66,8 @@ export function memberStats(memberReviews: Review[], works: Work[]): MemberStats
     work.genres.forEach((genre) => genreCount.set(genre, (genreCount.get(genre) ?? 0) + 1))
   })
 
-  const favouriteGenre = [...genreCount.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null
+  const favouriteGenre =
+    [...genreCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null
 
   return {
     reviewCount: memberReviews.length,

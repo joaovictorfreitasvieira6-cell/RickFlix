@@ -61,8 +61,16 @@ export function WorkSearchPanel({ works, onImport }: WorkSearchPanelProps) {
         </button>
       </form>
 
-      {state.status === 'loading' && <p className="muted" role="status">Buscando resultados…</p>}
-      {state.status === 'error' && <p className="form__error" role="alert">{state.message}</p>}
+      {state.status === 'loading' && (
+        <p className="muted" role="status">
+          Buscando resultados…
+        </p>
+      )}
+      {state.status === 'error' && (
+        <p className="form__error" role="alert">
+          {state.message}
+        </p>
+      )}
       {state.status === 'done' && state.results.length === 0 && <p className="empty">{EMPTY_RESULTS_MESSAGE}</p>}
       {state.status === 'done' && state.results.length > 0 && (
         <ul className="search-results">
@@ -70,13 +78,30 @@ export function WorkSearchPanel({ works, onImport }: WorkSearchPanelProps) {
             const already = isAlreadyImported(works, result)
             return (
               <li key={`${result.source}:${result.externalId}`} className="search-results__item">
-                <WorkCover work={{ id: result.externalId, kind: result.kind, title: result.title, year: result.year, genres: result.genres, synopsis: result.synopsis, coverUrl: result.coverUrl, createdBy: '' }} />
+                <WorkCover
+                  work={{
+                    id: result.externalId,
+                    kind: result.kind,
+                    title: result.title,
+                    year: result.year,
+                    genres: result.genres,
+                    synopsis: result.synopsis,
+                    coverUrl: result.coverUrl,
+                    createdBy: '',
+                  }}
+                />
                 <div className="search-results__body">
                   <strong>{result.title}</strong>
-                  <span className="muted">{result.year} · {result.kind === 'movie' ? 'Filme' : 'Jogo'}</span>
-                  {already
-                    ? <span className="badge">Já no catálogo</span>
-                    : <button type="button" className="button" onClick={() => onImport(result)}>Importar</button>}
+                  <span className="muted">
+                    {result.year} · {result.kind === 'movie' ? 'Filme' : 'Jogo'}
+                  </span>
+                  {already ? (
+                    <span className="badge">Já no catálogo</span>
+                  ) : (
+                    <button type="button" className="button" onClick={() => onImport(result)}>
+                      Importar
+                    </button>
+                  )}
                 </div>
               </li>
             )
@@ -85,7 +110,11 @@ export function WorkSearchPanel({ works, onImport }: WorkSearchPanelProps) {
       )}
 
       <footer className="search-credits muted">
-        Dados de filmes por TMDB. Dados de jogos por <a href="https://rawg.io" target="_blank" rel="noreferrer">RAWG</a>.
+        Dados de filmes por TMDB. Dados de jogos por{' '}
+        <a href="https://rawg.io" target="_blank" rel="noreferrer">
+          RAWG
+        </a>
+        .
       </footer>
     </section>
   )

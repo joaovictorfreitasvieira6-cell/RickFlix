@@ -6,8 +6,12 @@ export function SessionBox() {
   if (!member) return null
   return (
     <div className="session-box">
-      <p className="session-box__name">{member.name} <span className="muted">@{member.handle}</span></p>
-      <button type="button" className="button" onClick={() => void signOut()} disabled={busy}>Sair</button>
+      <p className="session-box__name">
+        {member.name} <span className="muted">@{member.handle}</span>
+      </p>
+      <button type="button" className="button" onClick={() => void signOut()} disabled={busy}>
+        Sair
+      </button>
     </div>
   )
 }

@@ -35,8 +35,14 @@ export function ReviewForm({ initialRating = 0, initialText = '', onSubmit }: Re
           maxLength={REVIEW_TEXT_MAX_LENGTH + 100}
         />
       </label>
-      {error && <p className="form__error" role="alert">{error}</p>}
-      <button type="submit" className="button button--primary">Salvar avaliação</button>
+      {error && (
+        <p className="form__error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="button button--primary">
+        Salvar avaliação
+      </button>
     </form>
   )
 }

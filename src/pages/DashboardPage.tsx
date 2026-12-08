@@ -1,5 +1,12 @@
 import { useCatalog } from '../state/useCatalog'
-import { averageForWork, averageRating, memberStats, reviewsByMember, reviewsForWork, topRatedWorks } from '../domain/stats'
+import {
+  averageForWork,
+  averageRating,
+  memberStats,
+  reviewsByMember,
+  reviewsForWork,
+  topRatedWorks,
+} from '../domain/stats'
 import { FeaturedWork } from '../components/FeaturedWork'
 import { ShelfRow } from '../components/ShelfRow'
 import { ReviewList } from '../components/ReviewList'
@@ -27,9 +34,15 @@ export function DashboardPage() {
         <p className="muted">O que o grupo está assistindo e jogando.</p>
       </header>
 
-      {featured
-        ? <FeaturedWork work={featured} averageRating={averageForWork(snapshot.reviews, featured.id)} reviewCount={reviewsForWork(snapshot.reviews, featured.id).length} />
-        : <p className="empty">Nenhuma obra cadastrada ainda.</p>}
+      {featured ? (
+        <FeaturedWork
+          work={featured}
+          averageRating={averageForWork(snapshot.reviews, featured.id)}
+          reviewCount={reviewsForWork(snapshot.reviews, featured.id).length}
+        />
+      ) : (
+        <p className="empty">Nenhuma obra cadastrada ainda.</p>
+      )}
 
       <section className="panel" aria-labelledby="stats-title">
         <h2 id="stats-title">Suas estatísticas</h2>
@@ -47,7 +60,11 @@ export function DashboardPage() {
 
       <section className="panel" aria-labelledby="friends-title">
         <h2 id="friends-title">Últimas avaliações dos amigos</h2>
-        <ReviewList reviews={friendReviews} members={snapshot.members} emptyText="Os amigos ainda não avaliaram nada." />
+        <ReviewList
+          reviews={friendReviews}
+          members={snapshot.members}
+          emptyText="Os amigos ainda não avaliaram nada."
+        />
       </section>
     </div>
   )

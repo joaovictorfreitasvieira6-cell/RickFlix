@@ -26,7 +26,8 @@ export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>
 export const STORAGE_KEY = 'rickflix.catalog.v1'
 
 /** Shown when the browser refuses to save (usually the storage is full). The data is kept until the page is closed. */
-export const STORAGE_FULL_MESSAGE = 'Não foi possível salvar neste navegador (espaço cheio). As alterações ficam só nesta página até você recarregar. Use imagens menores ou remova alguma capa.'
+export const STORAGE_FULL_MESSAGE =
+  'Não foi possível salvar neste navegador (espaço cheio). As alterações ficam só nesta página até você recarregar. Use imagens menores ou remova alguma capa.'
 
 /** Creates a short id that is unique enough for a small group of friends. */
 export function createId(prefix: string): string {
@@ -73,8 +74,14 @@ export class LocalCatalogRepository implements CatalogRepository {
    * save replaces the rating and text, keeps the id, and updates the date.
    */
   importWork(work: Omit<Work, 'id'>): Work {
-    if (work.source && work.externalId && isAlreadyImported(this.snapshot.works, { source: work.source, externalId: work.externalId })) {
-      const existing = this.snapshot.works.find((item) => item.source === work.source && item.externalId === work.externalId)
+    if (
+      work.source &&
+      work.externalId &&
+      isAlreadyImported(this.snapshot.works, { source: work.source, externalId: work.externalId })
+    ) {
+      const existing = this.snapshot.works.find(
+        (item) => item.source === work.source && item.externalId === work.externalId,
+      )
       if (existing) return existing
     }
     return this.addWork(work)

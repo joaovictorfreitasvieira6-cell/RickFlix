@@ -16,7 +16,9 @@ export function WorkPage() {
   if (!work) {
     return (
       <div className="page">
-        <p className="empty">Obra não encontrada. <Link to="/explore">Voltar ao catálogo</Link></p>
+        <p className="empty">
+          Obra não encontrada. <Link to="/explore">Voltar ao catálogo</Link>
+        </p>
       </div>
     )
   }
@@ -32,9 +34,16 @@ export function WorkPage() {
         <WorkCover work={work} className="work-hero__cover" />
         <div>
           <h1>{work.title}</h1>
-          <p className="muted">{work.year} · {work.kind === 'movie' ? 'Filme' : 'Jogo'} · adicionada por {snapshot.members.find((m) => m.id === work.createdBy)?.name ?? '—'}</p>
+          <p className="muted">
+            {work.year} · {work.kind === 'movie' ? 'Filme' : 'Jogo'} · adicionada por{' '}
+            {snapshot.members.find((m) => m.id === work.createdBy)?.name ?? '—'}
+          </p>
           <ul className="tags" aria-label="Gêneros">
-            {work.genres.map((genre) => <li key={genre} className="tag">{genre}</li>)}
+            {work.genres.map((genre) => (
+              <li key={genre} className="tag">
+                {genre}
+              </li>
+            ))}
           </ul>
           <p>{work.synopsis}</p>
           <div className="work-hero__actions">
@@ -66,7 +75,11 @@ export function WorkPage() {
 
       <section className="panel" aria-labelledby="friends-reviews-title">
         <h2 id="friends-reviews-title">Avaliações dos amigos</h2>
-        <ReviewList reviews={friendReviews} members={snapshot.members} emptyText="Nenhum amigo avaliou esta obra ainda." />
+        <ReviewList
+          reviews={friendReviews}
+          members={snapshot.members}
+          emptyText="Nenhum amigo avaliou esta obra ainda."
+        />
       </section>
     </div>
   )

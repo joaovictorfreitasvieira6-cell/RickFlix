@@ -39,7 +39,12 @@ export function AppShell() {
           <ul className="sidebar__menu">
             {MENU.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')} onClick={() => setAccountOpen(false)}>
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')}
+                  onClick={() => setAccountOpen(false)}
+                >
                   <NavIcon name={item.icon} />
                   <span>{item.label}</span>
                 </NavLink>
@@ -62,17 +67,29 @@ export function AppShell() {
         <div id="account-panel" className="sidebar__account">
           <div className="theme-switch" role="group" aria-label="Modo de cor">
             {THEMES.map((mode) => (
-              <button key={mode} type="button" className="theme-switch__option" aria-pressed={theme === mode} onClick={() => setTheme(mode)}>
+              <button
+                key={mode}
+                type="button"
+                className="theme-switch__option"
+                aria-pressed={theme === mode}
+                onClick={() => setTheme(mode)}
+              >
                 {THEME_LABELS[mode]}
               </button>
             ))}
           </div>
           <SessionBox />
         </div>
-        <p className="sidebar__footer muted">Catálogo e resenhas ficam neste navegador por enquanto (próxima etapa: servidor).</p>
+        <p className="sidebar__footer muted">
+          Catálogo e resenhas ficam neste navegador por enquanto (próxima etapa: servidor).
+        </p>
       </aside>
       <main className="content">
-        {storageError && <p className="msg msg--error" role="alert">{storageError}</p>}
+        {storageError && (
+          <p className="msg msg--error" role="alert">
+            {storageError}
+          </p>
+        )}
         <Outlet />
       </main>
     </div>

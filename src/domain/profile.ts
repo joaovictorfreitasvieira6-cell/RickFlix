@@ -26,7 +26,13 @@ export function normalizeTopIds(ids: string[], works: Work[], kind: WorkKind): s
 }
 
 /** A member's own ratings for works of one kind, best first, ties sorted by title. */
-export function bestRatedByMember(works: Work[], reviews: Review[], memberId: string, kind: WorkKind, limit: number): RankedWork[] {
+export function bestRatedByMember(
+  works: Work[],
+  reviews: Review[],
+  memberId: string,
+  kind: WorkKind,
+  limit: number,
+): RankedWork[] {
   const worksById = new Map(works.map((work) => [work.id, work]))
   return reviews
     .filter((review) => review.memberId === memberId)
@@ -43,7 +49,7 @@ export function bestRatedByMember(works: Work[], reviews: Review[], memberId: st
  * no picks, the list falls back to the member's best rated works of that kind.
  */
 export function topWorksFor(member: Member, works: Work[], reviews: Review[], kind: WorkKind): Work[] {
-  const picks = kind === 'movie' ? member.topMovieIds ?? [] : member.topGameIds ?? []
+  const picks = kind === 'movie' ? (member.topMovieIds ?? []) : (member.topGameIds ?? [])
   const byId = new Map(works.map((work) => [work.id, work]))
   const chosen = normalizeTopIds(picks, works, kind)
     .map((id) => byId.get(id))
@@ -54,7 +60,7 @@ export function topWorksFor(member: Member, works: Work[], reviews: Review[], ki
 
 /** True when the list was filled by the member (not the automatic fallback). */
 export function hasManualTop(member: Member, works: Work[], kind: WorkKind): boolean {
-  const picks = kind === 'movie' ? member.topMovieIds ?? [] : member.topGameIds ?? []
+  const picks = kind === 'movie' ? (member.topMovieIds ?? []) : (member.topGameIds ?? [])
   return normalizeTopIds(picks, works, kind).length > 0
 }
 

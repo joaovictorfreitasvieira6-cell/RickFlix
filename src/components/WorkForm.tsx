@@ -66,14 +66,31 @@ export function WorkForm({ currentYear, onSubmit, submitError = null }: WorkForm
         <textarea value={synopsis} onChange={(event) => setSynopsis(event.target.value)} rows={3} />
       </label>
       <div className="field field--wide cover-picker">
-        <ImageUploadField label={kind === 'movie' ? 'Capa do filme' : 'Capa do jogo'} value={coverUrl} maxSide={COVER_MAX_SIDE} onChange={setCoverUrl} />
+        <ImageUploadField
+          label={kind === 'movie' ? 'Capa do filme' : 'Capa do jogo'}
+          value={coverUrl}
+          maxSide={COVER_MAX_SIDE}
+          onChange={setCoverUrl}
+        />
         <label className="field">
           <span>Ou cole o endereço (URL) da imagem</span>
-          <input type="url" value={coverUrl.startsWith('data:') ? '' : coverUrl} maxLength={MAX_COVER_URL_LENGTH} onChange={(event) => setCoverUrl(event.target.value)} placeholder="https://..." />
+          <input
+            type="url"
+            value={coverUrl.startsWith('data:') ? '' : coverUrl}
+            maxLength={MAX_COVER_URL_LENGTH}
+            onChange={(event) => setCoverUrl(event.target.value)}
+            placeholder="https://..."
+          />
         </label>
       </div>
-      {(error || submitError) && <p className="form__error field--wide" role="alert">{error ?? submitError}</p>}
-      <button type="submit" className="button button--primary">Cadastrar</button>
+      {(error || submitError) && (
+        <p className="form__error field--wide" role="alert">
+          {error ?? submitError}
+        </p>
+      )}
+      <button type="submit" className="button button--primary">
+        Cadastrar
+      </button>
     </form>
   )
 }

@@ -24,10 +24,16 @@ export function DetailPanel({ work, reviews, currentMemberId }: DetailPanelProps
     <section className="detail-panel" aria-labelledby="detail-title">
       <WorkCover work={work} className="detail-panel__cover" />
       <div className="detail-panel__body">
-        <h2 id="detail-title">{work.title} <span className="muted">({work.year})</span></h2>
+        <h2 id="detail-title">
+          {work.title} <span className="muted">({work.year})</span>
+        </h2>
         <ul className="tags" aria-label="Gêneros">
           <li className="tag tag--kind">{work.kind === 'movie' ? 'Filme' : 'Jogo'}</li>
-          {work.genres.map((genre) => <li key={genre} className="tag">{genre}</li>)}
+          {work.genres.map((genre) => (
+            <li key={genre} className="tag">
+              {genre}
+            </li>
+          ))}
         </ul>
         <p className="detail-panel__synopsis">{work.synopsis}</p>
         <div className="detail-panel__metrics">
@@ -45,7 +51,9 @@ export function DetailPanel({ work, reviews, currentMemberId }: DetailPanelProps
             <Sparkline values={ratingsOverTime} label={`Evolução das notas de ${work.title}`} />
           </div>
         </div>
-        <Link to={`/works/${work.id}`} className="button">Ver página da obra</Link>
+        <Link to={`/works/${work.id}`} className="button">
+          Ver página da obra
+        </Link>
       </div>
     </section>
   )

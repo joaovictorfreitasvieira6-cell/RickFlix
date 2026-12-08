@@ -42,10 +42,7 @@ export class CatalogService {
     return this.works.create({ ...details, createdBy: memberId, source: null, externalId: null })
   }
 
-  importWork(
-    memberId: string,
-    details: WorkDetails & { source: WorkSource; externalId: string },
-  ): InsertResult<Work> {
+  importWork(memberId: string, details: WorkDetails & { source: WorkSource; externalId: string }): InsertResult<Work> {
     return this.works.createIfAbsentBySource({ ...details, createdBy: memberId })
   }
 

@@ -1,13 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify'
 import type { AuthService } from '../../services/auth-service.js'
 import { loginSchema, parseInput, registerSchema } from '../schemas.js'
-import {
-  SESSION_COOKIE,
-  clearSessionCookie,
-  requireMember,
-  setSessionCookie,
-  type CookieOptions,
-} from '../session.js'
+import { SESSION_COOKIE, clearSessionCookie, requireMember, setSessionCookie, type CookieOptions } from '../session.js'
 
 export interface AuthRoutesOptions {
   auth: AuthService

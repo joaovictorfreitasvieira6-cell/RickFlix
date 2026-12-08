@@ -82,9 +82,7 @@ export class SqliteMemberRepository implements MemberRepository {
   }
 
   findByHandle(handle: string): MemberWithPassword | undefined {
-    const row = this.db
-      .prepare('SELECT id, name, handle, password_hash FROM members WHERE handle = ?')
-      .get(handle)
+    const row = this.db.prepare('SELECT id, name, handle, password_hash FROM members WHERE handle = ?').get(handle)
     return row ? { ...toMember(row), passwordHash: String(row.password_hash) } : undefined
   }
 
@@ -207,9 +205,7 @@ export class SqliteReviewRepository implements ReviewRepository {
   }
 
   delete(workId: string, memberId: string): boolean {
-    const result = this.db
-      .prepare('DELETE FROM reviews WHERE work_id = ? AND member_id = ?')
-      .run(workId, memberId)
+    const result = this.db.prepare('DELETE FROM reviews WHERE work_id = ? AND member_id = ?').run(workId, memberId)
     return Number(result.changes) > 0
   }
 }
@@ -241,9 +237,7 @@ export class SqliteWatchlistRepository implements WatchlistRepository {
   }
 
   delete(memberId: string, workId: string): boolean {
-    const result = this.db
-      .prepare('DELETE FROM watchlist WHERE member_id = ? AND work_id = ?')
-      .run(memberId, workId)
+    const result = this.db.prepare('DELETE FROM watchlist WHERE member_id = ? AND work_id = ?').run(memberId, workId)
     return Number(result.changes) > 0
   }
 }

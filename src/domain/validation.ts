@@ -33,7 +33,10 @@ export function validateWorkDraft(draft: WorkDraft, currentYear: number, allowLo
 
 /** Splits a comma-separated list, trimming and dropping empty entries. */
 export function parseGenres(text: string): string[] {
-  return text.split(',').map((genre) => genre.trim()).filter(Boolean)
+  return text
+    .split(',')
+    .map((genre) => genre.trim())
+    .filter(Boolean)
 }
 
 export const WORK_KINDS: WorkKind[] = ['movie', 'game']

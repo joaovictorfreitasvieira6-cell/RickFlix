@@ -17,17 +17,27 @@ export function FeaturedWork({ work, averageRating, reviewCount }: FeaturedWorkP
         <WorkCover work={work} className="featured__cover" />
       </div>
       <div className="featured__body">
-        <p className="featured__kind">{work.kind === 'movie' ? 'Filme' : 'Jogo'} · {work.year}</p>
-        <h2 id="featured-title" className="featured__title">{work.title}</h2>
+        <p className="featured__kind">
+          {work.kind === 'movie' ? 'Filme' : 'Jogo'} · {work.year}
+        </p>
+        <h2 id="featured-title" className="featured__title">
+          {work.title}
+        </h2>
         <ul className="tags" aria-label="Gêneros">
-          {work.genres.slice(0, 4).map((genre) => <li key={genre} className="tag">{genre}</li>)}
+          {work.genres.slice(0, 4).map((genre) => (
+            <li key={genre} className="tag">
+              {genre}
+            </li>
+          ))}
         </ul>
         <p className="featured__synopsis">{work.synopsis}</p>
         <div className="featured__meta">
           <StarRating value={averageRating} label="Média do grupo" />
           <span className="muted">{reviewCount} avaliação(ões)</span>
         </div>
-        <Link to={`/works/${work.id}`} className="button button--primary">Ver obra</Link>
+        <Link to={`/works/${work.id}`} className="button button--primary">
+          Ver obra
+        </Link>
       </div>
     </section>
   )

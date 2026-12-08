@@ -7,7 +7,6 @@ interface EngravingCoverProps {
   className?: string
 }
 
-
 /** The engraved central motif: a rising sun over hills, an arch with columns, or a compass rose. */
 function Motif({ motif, hatchId, paper }: { motif: number; hatchId: string; paper: string }) {
   const PAPER = paper
@@ -17,7 +16,16 @@ function Motif({ motif, hatchId, paper }: { motif: number; hatchId: string; pape
         <circle cx="100" cy="112" r="38" fill={PAPER} />
         <circle cx="100" cy="112" r="38" fill={`url(#${hatchId})`} />
         {[0, 1, 2, 3].map((line) => (
-          <line key={line} x1="30" x2="170" y1={176 + line * 9} y2={176 + line * 9} stroke={PAPER} strokeWidth="0.9" opacity={0.7 - line * 0.12} />
+          <line
+            key={line}
+            x1="30"
+            x2="170"
+            y1={176 + line * 9}
+            y2={176 + line * 9}
+            stroke={PAPER}
+            strokeWidth="0.9"
+            opacity={0.7 - line * 0.12}
+          />
         ))}
         <path d="M30 186 Q62 160 100 178 T170 172" fill="none" stroke={PAPER} strokeWidth="1.2" />
         <path d="M30 186 Q62 160 100 178 T170 172 V200 H30Z" fill={`url(#${hatchId})`} opacity="0.8" />
@@ -27,7 +35,12 @@ function Motif({ motif, hatchId, paper }: { motif: number; hatchId: string; pape
   if (motif === 1) {
     return (
       <g>
-        <path d="M52 220 V118 Q52 58 100 58 Q148 58 148 118 V220Z" fill={`url(#${hatchId})`} stroke={PAPER} strokeWidth="1.4" />
+        <path
+          d="M52 220 V118 Q52 58 100 58 Q148 58 148 118 V220Z"
+          fill={`url(#${hatchId})`}
+          stroke={PAPER}
+          strokeWidth="1.4"
+        />
         <path d="M100 58 V220" stroke={PAPER} strokeWidth="0.8" opacity="0.6" />
         <rect x="36" y="220" width="128" height="8" fill={PAPER} opacity="0.85" />
         {[64, 80, 120, 136].map((x) => (
@@ -78,10 +91,25 @@ export function EngravingCover({ work, className = '' }: EngravingCoverProps) {
       <rect x="14" y="14" width="172" height="272" fill="none" stroke={GOLD} strokeWidth="0.6" opacity="0.7" />
       <Motif motif={motifFor(work.id)} hatchId={hatchId} paper={palette.line} />
       <line x1="40" x2="160" y1="236" y2="236" stroke={GOLD} strokeWidth="0.8" />
-      <text x="100" y="268" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="40" fill={PAPER}>
+      <text
+        x="100"
+        y="268"
+        textAnchor="middle"
+        fontFamily="Georgia, 'Times New Roman', serif"
+        fontSize="40"
+        fill={PAPER}
+      >
         {monogramFor(work.title)}
       </text>
-      <text x="100" y="282" textAnchor="middle" fontFamily="Georgia, 'Times New Roman', serif" fontSize="9" letterSpacing="3" fill={GOLD}>
+      <text
+        x="100"
+        y="282"
+        textAnchor="middle"
+        fontFamily="Georgia, 'Times New Roman', serif"
+        fontSize="9"
+        letterSpacing="3"
+        fill={GOLD}
+      >
         {kindLabel} · {work.year}
       </text>
     </svg>

@@ -43,10 +43,25 @@ export function ImageUploadField({ label, value, maxSide, shape = 'portrait', on
         <label className="button" htmlFor={inputId}>
           {busy ? 'Carregando…' : value ? 'Trocar imagem' : 'Escolher imagem'}
         </label>
-        <input id={inputId} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={handleFile} disabled={busy} />
-        {value && <button type="button" className="button button--danger" onClick={() => onChange('')}>Remover</button>}
+        <input
+          id={inputId}
+          className="visually-hidden"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          onChange={handleFile}
+          disabled={busy}
+        />
+        {value && (
+          <button type="button" className="button button--danger" onClick={() => onChange('')}>
+            Remover
+          </button>
+        )}
       </div>
-      {error && <p className="form__error" role="alert">{error}</p>}
+      {error && (
+        <p className="form__error" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

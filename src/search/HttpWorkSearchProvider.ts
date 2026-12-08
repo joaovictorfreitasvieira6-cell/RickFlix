@@ -18,9 +18,13 @@ export class HttpWorkSearchProvider implements WorkSearchProvider {
     const params = new URLSearchParams({ kind, q: query.trim() })
     let response: Awaited<ReturnType<FetchLike>>
     try {
-      response = await this.fetchImpl(`${this.baseUrl}/api/search?${params.toString()}`, { headers: { Accept: 'application/json' } })
+      response = await this.fetchImpl(`${this.baseUrl}/api/search?${params.toString()}`, {
+        headers: { Accept: 'application/json' },
+      })
     } catch {
-      throw new WorkSearchError('Não foi possível falar com o servidor de busca. Tente de novo ou cadastre manualmente.')
+      throw new WorkSearchError(
+        'Não foi possível falar com o servidor de busca. Tente de novo ou cadastre manualmente.',
+      )
     }
     if (!response.ok) {
       throw new WorkSearchError(`A busca falhou (erro ${response.status}). Tente de novo ou cadastre manualmente.`)
@@ -39,12 +43,14 @@ export function baseUrlFromEnv(value: string | undefined): string {
 export function isExternalWorkResult(value: unknown): value is ExternalWorkResult {
   if (!value || typeof value !== 'object') return false
   const item = value as Partial<ExternalWorkResult>
-  return (item.source === 'tmdb' || item.source === 'rawg')
-    && typeof item.externalId === 'string'
-    && (item.kind === 'movie' || item.kind === 'game')
-    && typeof item.title === 'string'
-    && typeof item.year === 'number'
-    && Array.isArray(item.genres)
-    && typeof item.synopsis === 'string'
-    && typeof item.coverUrl === 'string'
+  return (
+    (item.source === 'tmdb' || item.source === 'rawg') &&
+    typeof item.externalId === 'string' &&
+    (item.kind === 'movie' || item.kind === 'game') &&
+    typeof item.title === 'string' &&
+    typeof item.year === 'number' &&
+    Array.isArray(item.genres) &&
+    typeof item.synopsis === 'string' &&
+    typeof item.coverUrl === 'string'
+  )
 }
