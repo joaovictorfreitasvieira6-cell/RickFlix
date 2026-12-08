@@ -45,8 +45,13 @@ export const titleRoutes: FastifyPluginAsync<TitleRoutesOptions> = async (app, {
     const { kind, externalId } = params(request)
     const memberId = requireMember(request).id
     const work = catalog.findExternalWork('tmdb', kind, externalId) ?? null
-    const title = work ? toSearchResult(work, externalId) : await search.details(kind, externalId)
+    let title = work ? toSearchResult(work, externalId) : await search.details(kind, externalId)
     if (!title) throw notFound('Title')
+    // A work saved without a cover takes TMDB's. If TMDB fails, the stored data is still shown.
+    if (!title.coverUrl) {
+      const details = await search.details(kind, externalId).catch(() => undefined)
+      title = { ...title, coverUrl: details?.coverUrl ?? '' }
+    }
 
     const names = new Map(members.list().map((member) => [member.id, member.name]))
     const reviews = work ? catalog.listReviews({ workId: work.id }) : []

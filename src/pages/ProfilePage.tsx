@@ -9,6 +9,7 @@ import { StatCard } from '../components/StatCard'
 import { ProfileHeader } from '../components/ProfileHeader'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { TopShowcase } from '../components/TopShowcase'
+import { WorkCover } from '../components/WorkCover'
 import { STORAGE_FULL_MESSAGE } from '../services/repository'
 import { wallpaperStyle } from '../theme/theme'
 import { memberHistory } from './profileData'
@@ -36,6 +37,7 @@ export function ProfilePage() {
   const stats = memberStats(reviewsByMember(snapshot.reviews, member.id), snapshot.works)
   const topMovies = topWorksFor(member, snapshot.works, snapshot.reviews, 'movie').slice(0, TOP_LIMIT)
   const topGames = topWorksFor(member, snapshot.works, snapshot.reviews, 'game').slice(0, TOP_LIMIT)
+  const topSeries = topWorksFor(member, snapshot.works, snapshot.reviews, 'series').slice(0, TOP_LIMIT)
   const history = memberHistory(snapshot.works, snapshot.reviews, member.id)
 
   function handleSave(patch: ProfilePatch): string | null {
@@ -78,6 +80,7 @@ export function ProfilePage() {
           manual={hasManualTop(member, snapshot.works, 'movie')}
           emptyText="Nenhum filme avaliado ainda."
         />
+        <TopShowcase title="Top séries" works={topSeries} manual={false} emptyText="Nenhuma série avaliada ainda." />
         <TopShowcase
           title="Top jogos"
           works={topGames}
@@ -90,6 +93,7 @@ export function ProfilePage() {
         <StatCard label="Avaliações" value={stats.reviewCount} />
         <StatCard label="Média dada" value={stats.averageGiven.toFixed(1)} hint="de 5 estrelas" />
         <StatCard label="Filmes" value={stats.kindCounts.movie} />
+        <StatCard label="Séries" value={stats.kindCounts.series} />
         <StatCard label="Jogos" value={stats.kindCounts.game} />
         <StatCard label="Gênero favorito" value={stats.favouriteGenre ?? '—'} />
       </div>
@@ -102,7 +106,12 @@ export function ProfilePage() {
           <ul className="history">
             {history.map(({ review, work }) => (
               <li key={review.id}>
-                <Link to={`/works/${work.id}`}>{work.title}</Link>
+                <Link to={`/works/${work.id}`} className="thumb-link">
+                  <span aria-hidden="true">
+                    <WorkCover work={work} className="thumb" />
+                  </span>
+                  {work.title}
+                </Link>
                 <StarRating value={review.rating} label={`Nota para ${work.title}`} />
                 {review.text && <p className="muted">{review.text}</p>}
               </li>

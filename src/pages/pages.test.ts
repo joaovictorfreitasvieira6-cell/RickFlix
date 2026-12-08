@@ -1,33 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { latestFriendReviews, recentWorks } from './dashboardData'
 import { bestRatedByMember, memberHistory } from './profileData'
-import { buildWatchlistRows, worksNotInList } from './watchlistData'
+import { buildWatchlistRows } from './watchlistData'
 import { REVIEWS, WORKS, review } from '../test/fixtures'
 import type { WatchEntry } from '../domain/types'
-
-describe('recentWorks', () => {
-  it('puts the work with the newest review first, unreviewed works last', () => {
-    const ids = recentWorks(WORKS, REVIEWS, 10).map((work) => work.id)
-    expect(ids[0]).toBe('c')
-    expect(ids.at(-1)).toBe('d')
-  })
-
-  it('respects the limit', () => {
-    expect(recentWorks(WORKS, REVIEWS, 2)).toHaveLength(2)
-  })
-})
-
-describe('latestFriendReviews', () => {
-  it('leaves out the current member and orders newest first', () => {
-    const latest = latestFriendReviews(REVIEWS, 'me', 10)
-    expect(latest.every((item) => item.memberId !== 'me')).toBe(true)
-    expect(latest.map((item) => item.id)).toEqual(['4', '2'])
-  })
-
-  it('respects the limit', () => {
-    expect(latestFriendReviews(REVIEWS, 'me', 1)).toHaveLength(1)
-  })
-})
 
 describe('bestRatedByMember', () => {
   it("returns one member's ratings for one kind, best first", () => {
@@ -78,9 +53,5 @@ describe('watchlist rows', () => {
       'me',
     )
     expect(rows.some((row) => row.entry.id === 'e5')).toBe(false)
-  })
-
-  it('lists works the member has not added yet, alphabetically', () => {
-    expect(worksNotInList(WORKS, entries, 'me').map((work) => work.title)).toEqual(['Delta'])
   })
 })

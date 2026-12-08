@@ -8,6 +8,8 @@ import { useCatalog } from '../state/useCatalog'
 import { LocalCatalogRepository, STORAGE_FULL_MESSAGE } from '../services/repository'
 import { SEED_DATA } from '../data/seed'
 import { SignedIn } from '../test/signedInClient'
+import { FakeTitlesApi } from '../test/fakeTitlesApi'
+import { TitlesContext } from '../titles/titlesStore'
 
 function FullStorage() {
   return {
@@ -32,16 +34,17 @@ describe('storage failure banner', () => {
     const repository = new LocalCatalogRepository(FullStorage(), SEED_DATA)
     render(
       <SignedIn>
-        <MemoryRouter initialEntries={['/']}>
-          <CatalogProvider repository={repository} currentMemberId="me">
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route index element={<AddToListButton />} />
-              </Route>
-            </Routes>
-          </CatalogProvider>
-        </MemoryRouter>
-        ,
+        <TitlesContext.Provider value={new FakeTitlesApi()}>
+          <MemoryRouter initialEntries={['/']}>
+            <CatalogProvider repository={repository} currentMemberId="me">
+              <Routes>
+                <Route element={<AppShell />}>
+                  <Route index element={<AddToListButton />} />
+                </Route>
+              </Routes>
+            </CatalogProvider>
+          </MemoryRouter>
+        </TitlesContext.Provider>
       </SignedIn>,
     )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

@@ -1,19 +1,37 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { WorkCover } from '../components/WorkCover'
+import { KIND_LABELS } from '../domain/kinds'
+import type { WatchEntry, Work } from '../domain/types'
 import { useCatalog } from '../state/useCatalog'
-import { buildWatchlistRows, worksNotInList } from './watchlistData'
+import { titleRef } from '../titles/titlePaths'
+import { messageOf } from '../titles/useLoad'
+import { buildWatchlistRows } from './watchlistData'
 
-/** Personal list of films and games to watch or play, with add, remove and mark-as-done actions. */
+/** What you want to watch or play. New titles are added from their page, reached through Explorar. */
 export function WatchlistPage() {
-  const { snapshot, currentMemberId, addToWatchlist, setWatchStatus, removeFromWatchlist } = useCatalog()
+  const { snapshot, currentMemberId, titles, setWatchStatus, removeFromWatchlist } = useCatalog()
   const rows = buildWatchlistRows(snapshot.works, snapshot.watchlist, currentMemberId)
-  const available = worksNotInList(snapshot.works, snapshot.watchlist, currentMemberId)
-  const [pickedId, setPickedId] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
 
-  function handleAdd() {
-    if (!pickedId) return
-    addToWatchlist(pickedId)
-    setPickedId('')
+  /** TMDB titles are saved on the server; games and old entries only exist in this browser. */
+  async function change(entry: WatchEntry, work: Work, status: WatchEntry['status'] | null) {
+    const ref = titleRef(work)
+    if (!ref) {
+      if (status) setWatchStatus(entry.id, status)
+      else removeFromWatchlist(entry.id)
+      return
+    }
+    setBusyId(entry.id)
+    setError(null)
+    try {
+      await (status ? titles.saveWatch(ref, status) : titles.removeWatch(ref))
+    } catch (caught) {
+      setError(messageOf(caught))
+    } finally {
+      setBusyId(null)
+    }
   }
 
   return (
@@ -26,30 +44,18 @@ export function WatchlistPage() {
         </p>
       </header>
 
-      <section className="panel" aria-labelledby="add-title">
-        <h2 id="add-title">Adicionar à lista</h2>
-        <div className="inline-form">
-          <label className="field">
-            <span>Obra do catálogo</span>
-            <select value={pickedId} onChange={(event) => setPickedId(event.target.value)}>
-              <option value="">Escolha uma obra</option>
-              {available.map((work) => (
-                <option key={work.id} value={work.id}>
-                  {work.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="button button--primary" onClick={handleAdd} disabled={!pickedId}>
-            Adicionar
-          </button>
-        </div>
-      </section>
+      {error && (
+        <p className="form__error" role="alert">
+          {error}
+        </p>
+      )}
 
       <section className="panel" aria-labelledby="list-title">
         <h2 id="list-title">Sua lista</h2>
         {rows.length === 0 ? (
-          <p className="empty">Sua lista está vazia.</p>
+          <p className="empty">
+            Sua lista está vazia. <Link to="/explore">Explore</Link> e toque em “Quero assistir”.
+          </p>
         ) : (
           <ul className="watchlist">
             {rows.map(({ entry, work }) => (
@@ -57,18 +63,29 @@ export function WatchlistPage() {
                 key={entry.id}
                 className={entry.status === 'done' ? 'watchlist__item watchlist__item--done' : 'watchlist__item'}
               >
-                <Link to={`/works/${work.id}`}>{work.title}</Link>
-                <span className="muted">{work.kind === 'movie' ? 'Filme' : 'Jogo'}</span>
+                <Link to={`/works/${work.id}`} className="thumb-link">
+                  <span aria-hidden="true">
+                    <WorkCover work={work} className="thumb" />
+                  </span>
+                  {work.title}
+                </Link>
+                <span className="muted">{KIND_LABELS[work.kind]}</span>
                 <span className="tag">{entry.status === 'done' ? 'Concluída' : 'Quero assistir/jogar'}</span>
                 <div className="watchlist__actions">
                   <button
                     type="button"
                     className="button"
-                    onClick={() => setWatchStatus(entry.id, entry.status === 'done' ? 'want' : 'done')}
+                    disabled={busyId === entry.id}
+                    onClick={() => change(entry, work, entry.status === 'done' ? 'want' : 'done')}
                   >
                     {entry.status === 'done' ? 'Marcar como pendente' : 'Marcar como concluída'}
                   </button>
-                  <button type="button" className="button button--danger" onClick={() => removeFromWatchlist(entry.id)}>
+                  <button
+                    type="button"
+                    className="button button--danger"
+                    disabled={busyId === entry.id}
+                    onClick={() => change(entry, work, null)}
+                  >
                     Remover
                   </button>
                 </div>

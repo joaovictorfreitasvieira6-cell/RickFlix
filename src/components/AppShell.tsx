@@ -3,13 +3,13 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useCatalog } from '../state/useCatalog'
 import { SessionBox } from './SessionBox'
 import { NavIcon } from './NavIcon'
+import { TmdbCredit } from './TmdbCredit'
 import { useTheme } from '../theme/useTheme'
 import { THEMES, THEME_LABELS } from '../theme/theme'
 
 const MENU = [
   { to: '/', label: 'Painel', end: true, icon: 'home' as const },
   { to: '/explore', label: 'Explorar', icon: 'search' as const },
-  { to: '/works/new', label: 'Cadastrar obra', icon: 'plus' as const },
   { to: '/profile', label: 'Perfil', icon: 'user' as const },
   { to: '/my-list', label: 'Minha Dimensão', icon: 'bookmark' as const },
 ]
@@ -81,7 +81,7 @@ export function AppShell() {
           <SessionBox />
         </div>
         <p className="sidebar__footer muted">
-          Catálogo e resenhas ficam neste navegador por enquanto (próxima etapa: servidor).
+          Notas de filmes e séries ficam no servidor do grupo. O perfil ainda é deste navegador.
         </p>
       </aside>
       <main className="content">
@@ -91,6 +91,7 @@ export function AppShell() {
           </p>
         )}
         <Outlet />
+        <TmdbCredit />
       </main>
     </div>
   )

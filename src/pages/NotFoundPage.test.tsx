@@ -4,6 +4,8 @@ import { App } from '../App'
 import { LocalCatalogRepository } from '../services/repository'
 import { SEED_DATA } from '../data/seed'
 import { SignedIn } from '../test/signedInClient'
+import { FakeTitlesApi } from '../test/fakeTitlesApi'
+import { TitlesContext } from '../titles/titlesStore'
 
 class MemoryStorage {
   private data = new Map<string, string>()
@@ -20,7 +22,9 @@ describe('unknown address', () => {
     window.history.pushState({}, '', '/explorar')
     render(
       <SignedIn>
-        <App repository={new LocalCatalogRepository(new MemoryStorage(), SEED_DATA)} />
+        <TitlesContext.Provider value={new FakeTitlesApi()}>
+          <App repository={new LocalCatalogRepository(new MemoryStorage(), SEED_DATA)} />
+        </TitlesContext.Provider>
       </SignedIn>,
     )
     expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeInTheDocument()

@@ -176,3 +176,21 @@ describe('database from before series', () => {
     }
   })
 })
+
+describe('a stored work without a cover', () => {
+  it('takes the cover from TMDB, and still answers when TMDB fails', async () => {
+    const fetchFn = fakeTmdb()
+    const { app, get } = await start(fetchFn)
+    const cookie = (await signUp(app, 'morty', 'Morty')).cookie
+    const payload = { kind: 'movie', title: 'Sem capa', year: 1999, source: 'tmdb', externalId: '603' }
+    await app.inject({ method: 'POST', url: '/api/works/import', headers: { cookie }, payload })
+
+    fetchFn.mockResolvedValueOnce(json({}, 500))
+    expect((await get('/api/tmdb/movie/603')).json().title).toMatchObject({ title: 'Sem capa', coverUrl: '' })
+    fetchFn.mockResolvedValueOnce(json({ ...movie, poster_path: '/capa.jpg' }))
+    expect((await get('/api/tmdb/movie/603')).json().title).toMatchObject({
+      title: 'Sem capa',
+      coverUrl: 'https://image.tmdb.org/t/p/w342/capa.jpg',
+    })
+  })
+})

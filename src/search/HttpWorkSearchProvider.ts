@@ -22,12 +22,10 @@ export class HttpWorkSearchProvider implements WorkSearchProvider {
         headers: { Accept: 'application/json' },
       })
     } catch {
-      throw new WorkSearchError(
-        'Não foi possível falar com o servidor de busca. Tente de novo ou cadastre manualmente.',
-      )
+      throw new WorkSearchError('Não foi possível falar com o servidor de busca. Tente de novo.')
     }
     if (!response.ok) {
-      throw new WorkSearchError(`A busca falhou (erro ${response.status}). Tente de novo ou cadastre manualmente.`)
+      throw new WorkSearchError(`A busca falhou (erro ${response.status}). Tente de novo.`)
     }
     const body: unknown = await response.json()
     // The server answers `{ results: [...] }` (see contracts/search-response.json).
@@ -48,7 +46,7 @@ export function isExternalWorkResult(value: unknown): value is ExternalWorkResul
   return (
     (item.source === 'tmdb' || item.source === 'rawg') &&
     typeof item.externalId === 'string' &&
-    (item.kind === 'movie' || item.kind === 'game') &&
+    (item.kind === 'movie' || item.kind === 'series' || item.kind === 'game') &&
     typeof item.title === 'string' &&
     (typeof item.year === 'number' || item.year === null) &&
     Array.isArray(item.genres) &&

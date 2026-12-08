@@ -57,7 +57,7 @@ export interface MemberStats {
 export function memberStats(memberReviews: Review[], works: Work[]): MemberStats {
   const worksById = new Map(works.map((work) => [work.id, work]))
   const genreCount = new Map<string, number>()
-  const kindCounts: Record<WorkKind, number> = { movie: 0, game: 0 }
+  const kindCounts: Record<WorkKind, number> = { movie: 0, series: 0, game: 0 }
 
   memberReviews.forEach((review) => {
     const work = worksById.get(review.workId)

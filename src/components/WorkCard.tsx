@@ -1,3 +1,4 @@
+import { KIND_LABELS } from '../domain/kinds'
 import { Link } from 'react-router-dom'
 import type { Work } from '../domain/types'
 import { WorkCover } from './WorkCover'
@@ -15,7 +16,7 @@ export function WorkCard({ work, averageRating }: WorkCardProps) {
       <WorkCover work={work} />
       <span className="work-card__title">{work.title}</span>
       <span className="work-card__meta muted">
-        {work.year ?? 'Ano desconhecido'} · {work.kind === 'movie' ? 'Filme' : 'Jogo'}
+        {work.year ?? 'Ano desconhecido'} · {KIND_LABELS[work.kind]}
       </span>
       <StarRating value={averageRating} label="Média" />
     </Link>
