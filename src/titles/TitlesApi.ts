@@ -48,7 +48,8 @@ export interface GroupCatalog {
 
 /** The group server's routes for TMDB titles. Writes resolve only after the server saved. */
 export interface TitlesApi {
-  browse(kind: TitleKind, list: BrowseList, page: number): Promise<BrowsePage>
+  /** With `genre` (a TMDB genre id), only that category. */
+  browse(kind: TitleKind, list: BrowseList, page: number, genre?: number): Promise<BrowsePage>
   title(kind: TitleKind, externalId: string): Promise<TitleDetails>
   saveReview(kind: TitleKind, externalId: string, rating: number, text: string): Promise<{ work: ServerWork }>
   saveWatch(kind: TitleKind, externalId: string, status: WatchStatus): Promise<{ work: ServerWork }>
@@ -80,7 +81,11 @@ const errorFor = (status: number) =>
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>
 
+/** Browse lists are reused this long, so going back and forth does not hit the server's per-minute limit. */
+const BROWSE_TTL_MS = 5 * 60 * 1000
+
 export class HttpTitlesApi implements TitlesApi {
+  private readonly lists = new Map<string, { until: number; page: Promise<BrowsePage> }>()
   private readonly baseUrl: string
   private readonly fetchImpl: FetchLike
 
@@ -89,8 +94,17 @@ export class HttpTitlesApi implements TitlesApi {
     this.fetchImpl = fetchImpl
   }
 
-  browse(kind: TitleKind, list: BrowseList, page: number) {
-    return this.send<BrowsePage>('GET', `/browse?kind=${kind}&list=${list}&page=${page}`)
+  browse(kind: TitleKind, list: BrowseList, page: number, genre?: number) {
+    const path = `/browse?kind=${kind}&list=${list}&page=${page}${genre === undefined ? '' : `&genre=${genre}`}`
+    const cached = this.lists.get(path)
+    if (cached && cached.until > Date.now()) return cached.page
+    const entry = { until: Date.now() + BROWSE_TTL_MS, page: this.send<BrowsePage>('GET', path) }
+    this.lists.set(path, entry)
+    // A failure is not kept, so "Tentar de novo" really asks again.
+    entry.page.catch(() => {
+      if (this.lists.get(path) === entry) this.lists.delete(path)
+    })
+    return entry.page
   }
 
   title(kind: TitleKind, externalId: string) {

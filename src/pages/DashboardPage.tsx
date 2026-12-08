@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { FeaturedWork } from '../components/FeaturedWork'
 import { LoadError } from '../components/LoadError'
@@ -8,16 +9,28 @@ import { WorkCover } from '../components/WorkCover'
 import { averageForWork, memberStats, reviewsByMember } from '../domain/stats'
 import type { Review, TitleKind, Work } from '../domain/types'
 import { useCatalog } from '../state/useCatalog'
+import { GENRES, genreUrl } from '../titles/genres'
 import type { BrowseList, ServerWork } from '../titles/TitlesApi'
 import { asWork, titleRef, titleUrl } from '../titles/titlePaths'
 import { useTitlesApi } from '../titles/titlesStore'
+import { useInView } from '../titles/useInView'
 import { useLoad } from '../titles/useLoad'
 
 const SHELF_LIMIT = 12
 const FEED_LIMIT = 6
 
-const SHELVES: Array<{ title: string; kind: TitleKind; list: BrowseList }> = [
-  { title: 'Séries em alta', kind: 'series', list: 'trending' },
+interface ShelfSpec {
+  title: string
+  kind: TitleKind
+  list: BrowseList
+  genre?: number
+}
+
+const CATEGORIES: ShelfSpec[] = (['movie', 'series'] as const).flatMap((kind) =>
+  GENRES[kind].map(({ id, shelf }) => ({ title: shelf, kind, list: 'popular' as const, genre: id })),
+)
+
+const SHELVES: ShelfSpec[] = [
   { title: 'Filmes populares', kind: 'movie', list: 'popular' },
   { title: 'Séries populares', kind: 'series', list: 'popular' },
 ]
@@ -40,6 +53,10 @@ export function DashboardPage() {
       </header>
 
       <TrendingMovies />
+      <LazyShelf title="Séries em alta" kind="series" list="trending" />
+      {CATEGORIES.map((shelf) => (
+        <LazyShelf key={shelf.title} {...shelf} />
+      ))}
       <Group />
 
       {mine.reviewCount > 0 && (
@@ -54,7 +71,7 @@ export function DashboardPage() {
       )}
 
       {SHELVES.map((shelf) => (
-        <Shelf key={shelf.title} {...shelf} />
+        <LazyShelf key={shelf.title} {...shelf} />
       ))}
     </div>
   )
@@ -81,14 +98,45 @@ function TrendingMovies() {
   )
 }
 
-function Shelf({ title, kind, list }: { title: string; kind: TitleKind; list: BrowseList }) {
-  const api = useTitlesApi()
-  const { data, error, reload } = useLoad(() => api.browse(kind, list, 1))
+/** Asks for its list only when it comes near the screen, so the Painel does not fire every request at once. */
+function LazyShelf(spec: ShelfSpec) {
+  const [ref, visible] = useInView()
+  return <div ref={ref}>{visible ? <Shelf {...spec} /> : <PendingShelf title={spec.title} />}</div>
+}
 
-  if (error) return <LoadError message={`${title}: ${error}`} onRetry={reload} />
-  if (!data) return <p role="status">Carregando {title.toLowerCase()}…</p>
+/** Holds the shelf's place, with about the same height. */
+function PendingShelf({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <section className="shelf shelf--pending" aria-label={title}>
+      <header className="shelf__head">
+        <h2>{title}</h2>
+      </header>
+      {children}
+    </section>
+  )
+}
+
+function Shelf({ title, kind, list, genre }: ShelfSpec) {
+  const api = useTitlesApi()
+  const { data, error, loading, reload } = useLoad(() => api.browse(kind, list, 1, genre))
+
+  if (error || !data) {
+    return (
+      <PendingShelf title={title}>
+        {error && !loading ? <LoadError message={error} onRetry={reload} /> : <p role="status">Carregando…</p>}
+      </PendingShelf>
+    )
+  }
   const works = data.results.slice(0, SHELF_LIMIT).map(asWork)
-  return <ShelfRow title={title} works={works} emptyText="Nada por aqui agora." linkFor={linkFor} />
+  return (
+    <ShelfRow
+      title={title}
+      works={works}
+      emptyText="Nada por aqui agora."
+      linkFor={linkFor}
+      moreHref={genre === undefined ? undefined : genreUrl(kind, genre)}
+    />
+  )
 }
 
 /** What the group rated and listed, read from the server. */

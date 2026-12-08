@@ -54,6 +54,14 @@ const GENRES: Record<TitleKind, Record<number, string>> = {
   },
 }
 
+/** Only these ids reach TMDB's `with_genres`. Films and series have different lists. */
+export const isGenreId = (kind: TitleKind, id: number) => Object.hasOwn(GENRES[kind], id)
+
+export const genreName = (kind: TitleKind, id: number): string | undefined => GENRES[kind][id]
+
+/** Keeps a title with a handful of perfect votes from topping a genre. */
+const MIN_VOTES = 200
+
 /** TMDB refuses pages above this. */
 export const TMDB_MAX_PAGE = 500
 
@@ -92,9 +100,18 @@ export class TmdbCatalog implements TitleCatalog {
     return (body?.results ?? []).slice(0, MAX_RESULTS).map((item) => this.normalize(item))
   }
 
-  async browse(list: BrowseList, page: number): Promise<BrowsePage> {
-    const path = list === 'trending' ? `/trending/${this.segment}/week` : `/${this.segment}/${list}`
-    const body = await this.request<TmdbList>(path, { region: 'BR', page: String(page) })
+  async browse(list: BrowseList, page: number, genre?: number): Promise<BrowsePage> {
+    let path = list === 'trending' ? `/trending/${this.segment}/week` : `/${this.segment}/${list}`
+    const params: Record<string, string> = { region: 'BR', page: String(page) }
+    if (genre !== undefined) {
+      // Trending and popular have no genre filter in TMDB, so a genre always goes through discover.
+      path = `/discover/${this.segment}`
+      params.with_genres = String(genre)
+      params.include_adult = 'false'
+      params.sort_by = list === 'top_rated' ? 'vote_average.desc' : 'popularity.desc'
+      if (list === 'top_rated') params['vote_count.gte'] = String(MIN_VOTES)
+    }
+    const body = await this.request<TmdbList>(path, params)
     if (!body) throw providerUnavailable('TMDB')
     return {
       results: (body.results ?? []).filter((item) => !item.adult).map((item) => this.normalize(item)),

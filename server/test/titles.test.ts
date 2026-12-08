@@ -87,6 +87,65 @@ describe('GET /api/browse', () => {
   })
 })
 
+describe('GET /api/browse by genre', () => {
+  it.each([
+    ['movie', 'popular', 27, '/3/discover/movie', 'popularity.desc'],
+    ['movie', 'top_rated', 27, '/3/discover/movie', 'vote_average.desc'],
+    ['series', 'trending', 9648, '/3/discover/tv', 'popularity.desc'],
+  ])('discovers %s %s of genre %i', async (kind, list, genre, path, sort) => {
+    const { get, fetchFn } = await start()
+    const response = await get(`/api/browse?kind=${kind}&list=${list}&genre=${genre}`)
+    expect(response.statusCode).toBe(200)
+    expect(response.body).not.toContain(KEY)
+    const url = new URL(String(fetchFn.mock.calls[0]?.[0]))
+    expect(url.pathname).toBe(path)
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      with_genres: String(genre),
+      sort_by: sort,
+      language: 'pt-BR',
+      region: 'BR',
+    })
+    expect(url.searchParams.get('vote_count.gte')).toBe(list === 'top_rated' ? '200' : null)
+  })
+
+  it('rejects genres unknown for the kind', async () => {
+    const { get, fetchFn } = await start()
+    for (const query of [
+      'kind=series&genre=27',
+      'kind=movie&genre=10765',
+      'kind=movie&genre=1',
+      'kind=movie&genre=27,28',
+      'kind=movie&genre=27%7C28',
+      'kind=movie&genre=27&genre=28',
+      'kind=movie&genre=',
+      'kind=movie&genre=abc',
+    ]) {
+      expect((await get(`/api/browse?${query}`)).statusCode, query).toBe(400)
+    }
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('does not pass a free with_genres to TMDB', async () => {
+    const { get, fetchFn } = await start()
+    expect((await get('/api/browse?kind=movie&with_genres=99999')).statusCode).toBe(200)
+    expect(new URL(String(fetchFn.mock.calls[0]?.[0])).searchParams.has('with_genres')).toBe(false)
+  })
+
+  it('caches each genre apart, and trending with a genre as popular', async () => {
+    const { get, fetchFn } = await start()
+    await get('/api/browse?kind=movie&genre=27')
+    await get('/api/browse?kind=movie&genre=27&list=popular')
+    await get('/api/browse?kind=movie&genre=35')
+    await get('/api/browse?kind=movie&list=popular')
+    expect(fetchFn).toHaveBeenCalledTimes(3)
+  })
+
+  it('filters the fixtures when there is no key', async () => {
+    const service = createSearchService({})
+    expect((await service.browse('movie', 'popular', 1, 18)).results.map((item) => item.title)).toEqual(['The Citadel'])
+  })
+})
+
 describe('rating a TMDB title without importing it', () => {
   it('creates the work and the review in one call, once', async () => {
     const { app, get, put } = await start()
