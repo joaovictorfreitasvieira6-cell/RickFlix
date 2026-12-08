@@ -1,4 +1,4 @@
-import { KIND_LABELS } from '../domain/kinds'
+import { KIND_LABELS, wantLabel } from '../domain/kinds'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { titleRef, titleUrl } from '../titles/titlePaths'
 import { useCatalog } from '../state/useCatalog'
@@ -56,7 +56,7 @@ export function WorkPage() {
             <StarRating value={averageRating(workReviews)} label="Média do grupo" />
             <span className="muted">{workReviews.length} avaliação(ões)</span>
             <button type="button" className="button" onClick={() => addToWatchlist(work.id)} disabled={inMyList}>
-              {inMyList ? 'Já está na sua lista' : 'Quero assistir/jogar'}
+              {inMyList ? 'Já está na sua lista' : wantLabel(work.kind)}
             </button>
           </div>
         </div>

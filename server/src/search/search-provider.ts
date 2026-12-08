@@ -17,7 +17,8 @@ export interface BrowsePage {
 
 /** A catalog of films or series that can also be browsed. */
 export interface TitleCatalog extends SearchProvider {
-  browse(list: BrowseList, page: number): Promise<BrowsePage>
+  /** `genre` is a TMDB genre id of this catalog's kind. */
+  browse(list: BrowseList, page: number, genre?: number): Promise<BrowsePage>
   /** Undefined when the catalog has no such title. */
   details(externalId: string): Promise<SearchResult | undefined>
 }
@@ -61,8 +62,12 @@ export class SearchService {
     return (kind === 'game' ? this.games : this.titles[kind]).search(query)
   }
 
-  browse(kind: TitleKind, list: BrowseList, page: number): Promise<BrowsePage> {
-    return this.lists.get(`${kind}:${list}:${page}`, () => this.titles[kind].browse(list, page))
+  browse(kind: TitleKind, list: BrowseList, page: number, genre?: number): Promise<BrowsePage> {
+    // With a genre, trending and popular are the same TMDB query, so they share one cache entry.
+    const effective = genre !== undefined && list === 'trending' ? 'popular' : list
+    return this.lists.get(`${kind}:${effective}:${page}:${genre ?? ''}`, () =>
+      this.titles[kind].browse(effective, page, genre),
+    )
   }
 
   details(kind: TitleKind, externalId: string): Promise<SearchResult | undefined> {

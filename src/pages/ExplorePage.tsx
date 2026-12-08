@@ -5,6 +5,7 @@ import { PosterGrid } from '../components/PosterGrid'
 import type { ExternalWorkResult } from '../domain/externalWork'
 import type { TitleKind } from '../domain/types'
 import { useWorkSearch } from '../search/useWorkSearch'
+import { GENRES } from '../titles/genres'
 import type { BrowseList, BrowsePage } from '../titles/TitlesApi'
 import { useTitlesApi } from '../titles/titlesStore'
 import { messageOf, useLoad } from '../titles/useLoad'
@@ -20,14 +21,19 @@ const LISTS: Record<BrowseList, string> = {
   top_rated: 'Mais bem avaliados',
 }
 
+/** TMDB has no "trending" inside a category. */
+const GENRE_LISTS: BrowseList[] = ['popular', 'top_rated']
+
 const MIN_QUERY = 2
 
-/** Films and series straight from TMDB. Tab, list and search stay in the address, so "back" returns to them. */
+/** Films and series straight from TMDB. Tab, category, list and search stay in the address, so "back" returns to them. */
 export function ExplorePage() {
   const [params, setParams] = useSearchParams()
   const kind: TitleKind = params.get('tipo') === 'series' ? 'series' : 'movie'
   const requested = params.get('lista') ?? ''
-  const list: BrowseList = requested in LISTS ? (requested as BrowseList) : 'trending'
+  const genre = GENRES[kind].find((item) => String(item.id) === params.get('genero'))?.id
+  const lists = genre === undefined ? (Object.keys(LISTS) as BrowseList[]) : GENRE_LISTS
+  const list = lists.find((value) => value === requested) ?? lists[0]
   const query = (params.get('busca') ?? '').trim()
   const [typed, setTyped] = useState(query)
 
@@ -75,7 +81,11 @@ export function ExplorePage() {
               type="button"
               className={tab.kind === kind ? 'chip chip--active' : 'chip'}
               aria-pressed={tab.kind === kind}
-              onClick={() => update({ tipo: tab.kind })}
+              onClick={() => {
+                // The category stays only if the other type has it too.
+                const kept = GENRES[tab.kind].some((item) => item.id === genre)
+                update({ tipo: tab.kind, genero: kept ? String(genre) : '' })
+              }}
             >
               {tab.label}
             </button>
@@ -85,7 +95,7 @@ export function ExplorePage() {
           <label className="field">
             <span className="visually-hidden">Lista</span>
             <select value={list} onChange={(event) => update({ lista: event.target.value })}>
-              {(Object.keys(LISTS) as BrowseList[]).map((value) => (
+              {lists.map((value) => (
                 <option key={value} value={value}>
                   {LISTS[value]}
                 </option>
@@ -95,10 +105,26 @@ export function ExplorePage() {
         )}
       </div>
 
+      {!query && (
+        <div className="member-picker genre-chips" role="group" aria-label="Gênero">
+          {[{ id: undefined, label: 'Todos' }, ...GENRES[kind]].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className={item.id === genre ? 'chip chip--active' : 'chip'}
+              aria-pressed={item.id === genre}
+              onClick={() => update({ genero: item.id === undefined ? '' : String(item.id) })}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {query ? (
         <SearchResults key={`${kind}:${query}`} kind={kind} query={query} />
       ) : (
-        <BrowseResults key={`${kind}:${list}`} kind={kind} list={list} />
+        <BrowseResults key={`${kind}:${list}:${genre}`} kind={kind} list={list} genre={genre} />
       )}
     </div>
   )
@@ -114,9 +140,9 @@ function SearchResults({ kind, query }: { kind: TitleKind; query: string }) {
   return <PosterGrid results={data} />
 }
 
-function BrowseResults({ kind, list }: { kind: TitleKind; list: BrowseList }) {
+function BrowseResults({ kind, list, genre }: { kind: TitleKind; list: BrowseList; genre?: number }) {
   const api = useTitlesApi()
-  const first = useLoad(() => api.browse(kind, list, 1))
+  const first = useLoad(() => api.browse(kind, list, 1, genre))
   const [more, setMore] = useState<BrowsePage[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
   const [moreError, setMoreError] = useState<string | null>(null)
@@ -133,7 +159,7 @@ function BrowseResults({ kind, list }: { kind: TitleKind; list: BrowseList }) {
     setLoadingMore(true)
     setMoreError(null)
     try {
-      const next = await api.browse(kind, list, last.page + 1)
+      const next = await api.browse(kind, list, last.page + 1, genre)
       setMore((current) => [...current, next])
     } catch (caught) {
       setMoreError(messageOf(caught))

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { WorkCover } from '../components/WorkCover'
-import { KIND_LABELS } from '../domain/kinds'
+import { KIND_LABELS, wantLabel } from '../domain/kinds'
 import type { WatchEntry, Work } from '../domain/types'
 import { useCatalog } from '../state/useCatalog'
 import { titleRef } from '../titles/titlePaths'
@@ -70,7 +70,7 @@ export function WatchlistPage() {
                   {work.title}
                 </Link>
                 <span className="muted">{KIND_LABELS[work.kind]}</span>
-                <span className="tag">{entry.status === 'done' ? 'Concluída' : 'Quero assistir/jogar'}</span>
+                <span className="tag">{entry.status === 'done' ? 'Concluída' : wantLabel(work.kind)}</span>
                 <div className="watchlist__actions">
                   <button
                     type="button"

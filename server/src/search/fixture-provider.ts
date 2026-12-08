@@ -1,5 +1,6 @@
 import type { SearchResult, WorkKind } from '../domain/types.js'
 import type { BrowseList, BrowsePage, TitleCatalog } from './search-provider.js'
+import { genreName } from './tmdb-provider.js'
 
 /** Fictional sample data, used when no API key is configured. */
 const FIXTURES: SearchResult[] = [
@@ -104,8 +105,10 @@ export class FixtureCatalog implements TitleCatalog {
   }
 
   /** The same single page for every list. */
-  async browse(_list: BrowseList, page: number): Promise<BrowsePage> {
-    return { results: page === 1 ? this.all() : [], page, totalPages: 1 }
+  async browse(_list: BrowseList, page: number, genre?: number): Promise<BrowsePage> {
+    const name = genre === undefined || this.kind === 'game' ? undefined : genreName(this.kind, genre)
+    const results = this.all().filter((item) => !name || item.genres.includes(name))
+    return { results: page === 1 ? results : [], page, totalPages: 1 }
   }
 
   async details(externalId: string): Promise<SearchResult | undefined> {

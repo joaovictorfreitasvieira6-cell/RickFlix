@@ -37,8 +37,8 @@ export const titleRoutes: FastifyPluginAsync<TitleRoutesOptions> = async (app, {
   }
 
   app.get('/browse', perMinute(60), async (request) => {
-    const { kind, list, page } = parseInput(browseQuerySchema, request.query)
-    return search.browse(kind, list, page)
+    const { kind, list, page, genre } = parseInput(browseQuerySchema, request.query)
+    return search.browse(kind, list, page, genre)
   })
 
   app.get('/tmdb/:kind/:externalId', perMinute(60), async (request) => {

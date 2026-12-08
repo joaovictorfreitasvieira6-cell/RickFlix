@@ -1536,3 +1536,43 @@ select option {
   gap: 0.9rem;
   align-items: start;
 }
+
+/* ---------- Categories: shelves and chips ---------- */
+.shelf__more {
+  flex: none;
+  font-size: 0.9rem;
+}
+.shelf--pending {
+  min-height: 290px;
+  align-content: start;
+}
+.genre-chips .chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.watchlist .thumb {
+  width: 80px;
+}
+@media (max-width: 860px) {
+  .shelf--pending {
+    min-height: 240px;
+  }
+  .genre-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+  }
+  .genre-chips .chip {
+    flex: none;
+  }
+}
+@media (max-width: 520px) {
+  /* The title takes its own line, so the larger cover does not squeeze it. */
+  .watchlist__item {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .watchlist__item .thumb-link {
+    grid-column: 1 / -1;
+  }
+}

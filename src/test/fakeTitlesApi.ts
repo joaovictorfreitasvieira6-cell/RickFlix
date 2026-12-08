@@ -27,8 +27,12 @@ export class FakeTitlesApi implements TitlesApi {
     this.titles = titles
   }
 
-  async browse(kind: TitleKind, list: string, page: number) {
-    this.calls.push(`browse ${kind} ${list} ${page}`)
+  /** Genre ids whose list fails. */
+  readonly failGenres = new Set<number>()
+
+  async browse(kind: TitleKind, list: string, page: number, genre?: number) {
+    this.calls.push(`browse ${kind} ${list} ${page}${genre === undefined ? '' : ` ${genre}`}`)
+    if (genre !== undefined && this.failGenres.has(genre)) throw new TitlesError('Falhou.', 500)
     const results = this.titles.filter((item) => item.kind === kind)
     return { results: page === 1 ? results : [result(kind, '700', 'Da página 2')], page, totalPages: 2 }
   }
