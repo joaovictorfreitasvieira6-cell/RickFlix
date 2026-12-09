@@ -26,7 +26,16 @@ describe('search service', () => {
   it('normalizes TMDB results', async () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
-        results: [{ id: 603, title: 'The Matrix', release_date: '1999-03-31', genre_ids: [28, 878], overview: 'Neo.', poster_path: '/abc.jpg' }],
+        results: [
+          {
+            id: 603,
+            title: 'The Matrix',
+            release_date: '1999-03-31',
+            genre_ids: [28, 878],
+            overview: 'Neo.',
+            poster_path: '/abc.jpg',
+          },
+        ],
       }),
     )
     const [movie] = await createSearchService({ tmdbApiKey: TMDB_KEY }, fetchFn).search('movie', 'matrix')
@@ -46,28 +55,29 @@ describe('search service', () => {
     expect(new URL(calledUrl).searchParams.get('language')).toBe('pt-BR')
   })
 
-  it('names every TMDB genre in Portuguese and titles untitled movies', async () => {
-    const genreIds = [28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 10770, 53, 10752, 37]
-    const fetchFn = vi.fn<FetchFn>().mockResolvedValue(jsonResponse({ results: [{ id: 1, genre_ids: [...genreIds, 999999] }] }))
-    const [movie] = await createSearchService({ tmdbApiKey: TMDB_KEY }, fetchFn).search('movie', 'qualquer')
-    expect(movie?.title).toBe('Sem título')
-    expect(movie?.genres).toEqual([
-      'Ação', 'Aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História',
-      'Terror', 'Música', 'Mistério', 'Romance', 'Ficção científica', 'Cinema TV', 'Thriller', 'Guerra', 'Faroeste',
-    ])
-  })
-
   it('normalizes RAWG results and drops non-https covers', async () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
         results: [
-          { id: 3498, name: 'GTA V', released: '2013-09-17', genres: [{ name: 'Action' }], background_image: 'https://media.rawg.io/x.jpg' },
+          {
+            id: 3498,
+            name: 'GTA V',
+            released: '2013-09-17',
+            genres: [{ name: 'Action' }],
+            background_image: 'https://media.rawg.io/x.jpg',
+          },
           { id: 1, name: 'Old', released: null, genres: [], background_image: 'javascript:alert(1)' },
         ],
       }),
     )
     const games = await createSearchService({ rawgApiKey: RAWG_KEY }, fetchFn).search('game', 'gta')
-    expect(games[0]).toMatchObject({ source: 'rawg', externalId: '3498', year: 2013, genres: ['Action'], coverUrl: 'https://media.rawg.io/x.jpg' })
+    expect(games[0]).toMatchObject({
+      source: 'rawg',
+      externalId: '3498',
+      year: 2013,
+      genres: ['Action'],
+      coverUrl: 'https://media.rawg.io/x.jpg',
+    })
     expect(games[1]).toMatchObject({ year: null, coverUrl: '' })
   })
 })

@@ -11,8 +11,7 @@ export class AppError extends Error {
   }
 }
 
-export const unauthorized = (message = 'Authentication required') =>
-  new AppError(401, 'UNAUTHORIZED', message)
+export const unauthorized = (message = 'Authentication required') => new AppError(401, 'UNAUTHORIZED', message)
 
 export const handleTaken = () => new AppError(409, 'HANDLE_TAKEN', 'This handle is already in use')
 

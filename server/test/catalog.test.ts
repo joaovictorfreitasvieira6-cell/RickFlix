@@ -16,7 +16,12 @@ describe('catalog', () => {
   })
 
   const createWork = async (cookie: string) => {
-    const response = await ctx.app.inject({ method: 'POST', url: '/api/works', headers: { cookie }, payload: sampleWork })
+    const response = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/works',
+      headers: { cookie },
+      payload: sampleWork,
+    })
     expect(response.statusCode).toBe(201)
     return response.json().work as { id: string; createdBy: string }
   }
@@ -118,7 +123,10 @@ describe('catalog', () => {
       const work = await createWork(rick.cookie)
       const response = await putReview(morty.cookie, work.id, { rating: 1, memberId: rick.memberId })
       expect(response.statusCode).toBe(400)
-      const reviews = await ctx.app.inject({ url: `/api/reviews?memberId=${rick.memberId}`, headers: { cookie: rick.cookie } })
+      const reviews = await ctx.app.inject({
+        url: `/api/reviews?memberId=${rick.memberId}`,
+        headers: { cookie: rick.cookie },
+      })
       expect(reviews.json().reviews).toHaveLength(0)
     })
 
@@ -136,9 +144,17 @@ describe('catalog', () => {
     it('deletes only the own review', async () => {
       const work = await createWork(rick.cookie)
       await putReview(rick.cookie, work.id, { rating: 4 })
-      const byMorty = await ctx.app.inject({ method: 'DELETE', url: `/api/works/${work.id}/review`, headers: { cookie: morty.cookie } })
+      const byMorty = await ctx.app.inject({
+        method: 'DELETE',
+        url: `/api/works/${work.id}/review`,
+        headers: { cookie: morty.cookie },
+      })
       expect(byMorty.statusCode).toBe(404)
-      const byRick = await ctx.app.inject({ method: 'DELETE', url: `/api/works/${work.id}/review`, headers: { cookie: rick.cookie } })
+      const byRick = await ctx.app.inject({
+        method: 'DELETE',
+        url: `/api/works/${work.id}/review`,
+        headers: { cookie: rick.cookie },
+      })
       expect(byRick.statusCode).toBe(204)
     })
   })
@@ -146,24 +162,46 @@ describe('catalog', () => {
   describe('watchlist', () => {
     it('adds, updates and removes entries for the session member', async () => {
       const work = await createWork(rick.cookie)
-      const add = await ctx.app.inject({ method: 'PUT', url: `/api/watchlist/${work.id}`, headers: { cookie: rick.cookie }, payload: { status: 'want' } })
+      const add = await ctx.app.inject({
+        method: 'PUT',
+        url: `/api/watchlist/${work.id}`,
+        headers: { cookie: rick.cookie },
+        payload: { status: 'want' },
+      })
       expect(add.statusCode).toBe(201)
-      const done = await ctx.app.inject({ method: 'PUT', url: `/api/watchlist/${work.id}`, headers: { cookie: rick.cookie }, payload: { status: 'done' } })
+      const done = await ctx.app.inject({
+        method: 'PUT',
+        url: `/api/watchlist/${work.id}`,
+        headers: { cookie: rick.cookie },
+        payload: { status: 'done' },
+      })
       expect(done.statusCode).toBe(200)
       expect(done.json().entry.status).toBe('done')
 
-      const friendView = await ctx.app.inject({ url: `/api/watchlist?memberId=${rick.memberId}`, headers: { cookie: morty.cookie } })
+      const friendView = await ctx.app.inject({
+        url: `/api/watchlist?memberId=${rick.memberId}`,
+        headers: { cookie: morty.cookie },
+      })
       expect(friendView.json().watchlist).toHaveLength(1)
       const ownView = await ctx.app.inject({ url: '/api/watchlist', headers: { cookie: morty.cookie } })
       expect(ownView.json().watchlist).toHaveLength(0)
 
-      const remove = await ctx.app.inject({ method: 'DELETE', url: `/api/watchlist/${work.id}`, headers: { cookie: rick.cookie } })
+      const remove = await ctx.app.inject({
+        method: 'DELETE',
+        url: `/api/watchlist/${work.id}`,
+        headers: { cookie: rick.cookie },
+      })
       expect(remove.statusCode).toBe(204)
     })
 
     it('rejects an unknown status', async () => {
       const work = await createWork(rick.cookie)
-      const response = await ctx.app.inject({ method: 'PUT', url: `/api/watchlist/${work.id}`, headers: { cookie: rick.cookie }, payload: { status: 'maybe' } })
+      const response = await ctx.app.inject({
+        method: 'PUT',
+        url: `/api/watchlist/${work.id}`,
+        headers: { cookie: rick.cookie },
+        payload: { status: 'maybe' },
+      })
       expect(response.statusCode).toBe(400)
     })
   })

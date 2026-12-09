@@ -1,9 +1,11 @@
 import { z } from 'zod'
+import { isGenreId } from '../search/tmdb-provider.js'
 import { AppError } from '../domain/errors.js'
 
 const currentYearPlus = new Date().getFullYear() + 5
 
-export const kindSchema = z.enum(['movie', 'game'])
+export const kindSchema = z.enum(['movie', 'series', 'game'])
+const titleKindSchema = z.enum(['movie', 'series'])
 export const idSchema = z.uuid()
 
 const httpsUrlOrEmpty = z
@@ -63,6 +65,24 @@ export const loginSchema = z.strictObject({
 export const searchQuerySchema = z.object({
   kind: kindSchema,
   q: z.string().trim().min(2).max(100),
+})
+
+export const browseQuerySchema = z
+  .object({
+    kind: titleKindSchema,
+    list: z.enum(['trending', 'popular', 'top_rated']).default('trending'),
+    page: z.coerce.number().int().min(1).max(500).default(1),
+    genre: z.coerce.number().int().optional(),
+  })
+  .refine(({ kind, genre }) => genre === undefined || isGenreId(kind, genre), {
+    path: ['genre'],
+    message: 'Unknown genre for this kind',
+  })
+
+export const titleParamsSchema = z.object({
+  kind: titleKindSchema,
+  // A TMDB id, or a fixture id when no key is configured.
+  externalId: z.string().regex(/^(\d{1,10}|fixture-\d{1,6})$/),
 })
 
 export const workListQuerySchema = z.object({ kind: kindSchema.optional() })

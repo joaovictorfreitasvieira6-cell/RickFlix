@@ -1,5 +1,7 @@
 /** Mirrors src/domain/types.ts of the frontend, plus the fields the server owns. */
-export type WorkKind = 'movie' | 'game'
+export type WorkKind = 'movie' | 'series' | 'game'
+/** Kinds that come from TMDB. */
+export type TitleKind = Exclude<WorkKind, 'game'>
 export type WorkSource = 'tmdb' | 'rawg'
 export type WatchStatus = 'want' | 'done'
 

@@ -9,6 +9,21 @@ describe('sanitizeSnapshot', () => {
     expect(sanitizeSnapshot(clone())).toEqual(SEED_DATA)
   })
 
+  it('keeps the import origin (source and externalId) of an imported work', () => {
+    const data = clone()
+    data.works[0].source = 'tmdb'
+    data.works[0].externalId = '603'
+    const work = sanitizeSnapshot(data)!.works.find((item) => item.id === 'interstellar')!
+    expect(work).toMatchObject({ source: 'tmdb', externalId: '603' })
+  })
+
+  it('drops an unknown import source but keeps the work', () => {
+    const data = clone()
+    data.works[0].source = 'imdb'
+    const work = sanitizeSnapshot(data)!.works.find((item) => item.id === 'interstellar')!
+    expect(work.source).toBeUndefined()
+  })
+
   it('rejects a top level that is not usable', () => {
     expect(sanitizeSnapshot(null)).toBeNull()
     expect(sanitizeSnapshot({ ...clone(), reviews: 'no' })).toBeNull()
@@ -52,9 +67,29 @@ describe('sanitizeSnapshot', () => {
 
   it('drops reviews and list entries that point to missing members or works', () => {
     const data = clone()
-    data.reviews.push({ id: 'x1', workId: 'nao-existe', memberId: 'me', rating: 4, text: '', createdAt: '2026-01-01T00:00:00.000Z' })
-    data.reviews.push({ id: 'x2', workId: 'hades', memberId: 'fantasma', rating: 4, text: '', createdAt: '2026-01-01T00:00:00.000Z' })
-    data.watchlist.push({ id: 'x3', memberId: 'me', workId: 'nao-existe', status: 'want', addedAt: '2026-01-01T00:00:00.000Z' })
+    data.reviews.push({
+      id: 'x1',
+      workId: 'nao-existe',
+      memberId: 'me',
+      rating: 4,
+      text: '',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+    data.reviews.push({
+      id: 'x2',
+      workId: 'hades',
+      memberId: 'fantasma',
+      rating: 4,
+      text: '',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+    data.watchlist.push({
+      id: 'x3',
+      memberId: 'me',
+      workId: 'nao-existe',
+      status: 'want',
+      addedAt: '2026-01-01T00:00:00.000Z',
+    })
     const result = sanitizeSnapshot(data)!
     const ids = [...result.reviews.map((item) => item.id), ...result.watchlist.map((item) => item.id)]
     expect(ids).not.toContain('x1')
@@ -66,7 +101,9 @@ describe('sanitizeSnapshot', () => {
     const data = clone()
     const first = data.reviews[0]
     data.reviews.push({ ...first, id: 'duplicada' })
-    const same = sanitizeSnapshot(data)!.reviews.filter((item) => item.workId === first.workId && item.memberId === first.memberId)
+    const same = sanitizeSnapshot(data)!.reviews.filter(
+      (item) => item.workId === first.workId && item.memberId === first.memberId,
+    )
     expect(same).toHaveLength(1)
   })
 
