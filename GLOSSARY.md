@@ -17,12 +17,16 @@ A avaliação individual de um **Usuário** sobre uma **Obra**, composta por not
 _Avoid_: Comentário, crítica, post
 
 **Thread**:
-Um tópico de discussão pública ligado a uma **Obra**, iniciado por qualquer **Usuário**, com corpo, respostas e **Upvotes**; o comentário mais votado pode aparecer em destaque nos detalhes da **Obra**.
+Um tópico de discussão pública ligado a uma **Obra**, iniciado por qualquer **Usuário**, com corpo, comentários em dois níveis e votos (**Upvote** / **Downvote**); o comentário raiz mais votado sem **Spoiler** pode aparecer em destaque nos detalhes da **Obra**.
 _Avoid_: Chat, fórum, review
 
 **Upvote**:
-Um voto positivo único de um **Usuário** em uma **Thread** ou comentário, usado para ordenar discussões e eleger destaques na **Obra**.
+Um voto positivo (`+1`) de um **Usuário** em uma **Thread** ou comentário, alternável com **Downvote** (um voto ativo por alvo), que compõe o saldo (`score`) usado para ordenar discussões e eleger destaques na **Obra**.
 _Avoid_: Like, curtida, reação
+
+**Downvote**:
+Um voto negativo (`-1`) de um **Usuário** em uma **Thread** ou comentário, alternável com **Upvote** (um voto ativo por alvo), que reduz o saldo (`score`) para ordenação e recolhimento de comentários muito negativados.
+_Avoid_: Dislike, denúncia, bloqueio
 
 **Círculo**:
 Um grupo privado de amigos dentro da plataforma onde **Usuários** convidados compartilham e comparam **Reviews**, **Watchlists** e recomendações sobre o catálogo global.
