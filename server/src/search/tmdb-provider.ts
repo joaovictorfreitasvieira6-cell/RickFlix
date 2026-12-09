@@ -9,12 +9,12 @@ import {
   type SearchProvider,
 } from './search-provider.js'
 
-/** TMDB movie genre ids are stable; mapping them avoids a second request per search. */
+/** TMDB movie genre ids are stable; mapping them avoids a second request per search. Names are TMDB's pt-BR ones. */
 const MOVIE_GENRES: Record<number, string> = {
-  28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime',
-  99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History',
-  27: 'Horror', 10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science Fiction',
-  10770: 'TV Movie', 53: 'Thriller', 10752: 'War', 37: 'Western',
+  28: 'Ação', 12: 'Aventura', 16: 'Animação', 35: 'Comédia', 80: 'Crime',
+  99: 'Documentário', 18: 'Drama', 10751: 'Família', 14: 'Fantasia', 36: 'História',
+  27: 'Terror', 10402: 'Música', 9648: 'Mistério', 10749: 'Romance', 878: 'Ficção científica',
+  10770: 'Cinema TV', 53: 'Thriller', 10752: 'Guerra', 37: 'Faroeste',
 }
 
 interface TmdbMovie {
@@ -34,7 +34,7 @@ export class TmdbSearchProvider implements SearchProvider {
 
   async search(query: string): Promise<SearchResult[]> {
     const url = new URL('https://api.themoviedb.org/3/search/movie')
-    url.search = new URLSearchParams({ query, include_adult: 'false', api_key: this.apiKey }).toString()
+    url.search = new URLSearchParams({ query, language: 'pt-BR', include_adult: 'false', api_key: this.apiKey }).toString()
 
     let body: { results?: TmdbMovie[] }
     try {
@@ -49,7 +49,7 @@ export class TmdbSearchProvider implements SearchProvider {
       source: 'tmdb',
       externalId: String(movie.id),
       kind: 'movie',
-      title: movie.title ?? 'Untitled',
+      title: movie.title ?? 'Sem título',
       year: yearFrom(movie.release_date),
       genres: (movie.genre_ids ?? []).flatMap((id) => MOVIE_GENRES[id] ?? []),
       synopsis: movie.overview ?? '',

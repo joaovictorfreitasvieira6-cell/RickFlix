@@ -36,13 +36,25 @@ describe('search service', () => {
       kind: 'movie',
       title: 'The Matrix',
       year: 1999,
-      genres: ['Action', 'Science Fiction'],
+      genres: ['Ação', 'Ficção científica'],
       synopsis: 'Neo.',
       coverUrl: 'https://image.tmdb.org/t/p/w342/abc.jpg',
     })
     const calledUrl = String(fetchFn.mock.calls[0]?.[0])
     expect(calledUrl).toMatch(/^https:\/\/api\.themoviedb\.org\//)
     expect(new URL(calledUrl).searchParams.get('query')).toBe('matrix')
+    expect(new URL(calledUrl).searchParams.get('language')).toBe('pt-BR')
+  })
+
+  it('names every TMDB genre in Portuguese and titles untitled movies', async () => {
+    const genreIds = [28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 10770, 53, 10752, 37]
+    const fetchFn = vi.fn<FetchFn>().mockResolvedValue(jsonResponse({ results: [{ id: 1, genre_ids: [...genreIds, 999999] }] }))
+    const [movie] = await createSearchService({ tmdbApiKey: TMDB_KEY }, fetchFn).search('movie', 'qualquer')
+    expect(movie?.title).toBe('Sem título')
+    expect(movie?.genres).toEqual([
+      'Ação', 'Aventura', 'Animação', 'Comédia', 'Crime', 'Documentário', 'Drama', 'Família', 'Fantasia', 'História',
+      'Terror', 'Música', 'Mistério', 'Romance', 'Ficção científica', 'Cinema TV', 'Thriller', 'Guerra', 'Faroeste',
+    ])
   })
 
   it('normalizes RAWG results and drops non-https covers', async () => {
