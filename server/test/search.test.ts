@@ -26,7 +26,16 @@ describe('search service', () => {
   it('normalizes TMDB results', async () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
-        results: [{ id: 603, title: 'The Matrix', release_date: '1999-03-31', genre_ids: [28, 878], overview: 'Neo.', poster_path: '/abc.jpg' }],
+        results: [
+          {
+            id: 603,
+            title: 'The Matrix',
+            release_date: '1999-03-31',
+            genre_ids: [28, 878],
+            overview: 'Neo.',
+            poster_path: '/abc.jpg',
+          },
+        ],
       }),
     )
     const [movie] = await createSearchService({ tmdbApiKey: TMDB_KEY }, fetchFn).search('movie', 'matrix')
@@ -36,27 +45,42 @@ describe('search service', () => {
       kind: 'movie',
       title: 'The Matrix',
       year: 1999,
-      genres: ['Action', 'Science Fiction'],
+      genres: ['Ação', 'Ficção científica'],
       synopsis: 'Neo.',
       coverUrl: 'https://image.tmdb.org/t/p/w342/abc.jpg',
     })
     const calledUrl = String(fetchFn.mock.calls[0]?.[0])
     expect(calledUrl).toMatch(/^https:\/\/api\.themoviedb\.org\//)
     expect(new URL(calledUrl).searchParams.get('query')).toBe('matrix')
+    expect(new URL(calledUrl).searchParams.get('language')).toBe('pt-BR')
   })
 
-  it('normalizes RAWG results and drops non-https covers', async () => {
+  it('normalizes RAWG results and keeps only covers from its CDN', async () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
         results: [
-          { id: 3498, name: 'GTA V', released: '2013-09-17', genres: [{ name: 'Action' }], background_image: 'https://media.rawg.io/x.jpg' },
+          {
+            id: 3498,
+            name: 'GTA V',
+            released: '2013-09-17',
+            genres: [{ name: 'Action' }],
+            background_image: 'https://media.rawg.io/x.jpg',
+          },
           { id: 1, name: 'Old', released: null, genres: [], background_image: 'javascript:alert(1)' },
+          { id: 2, name: 'Elsewhere', background_image: 'https://example.com/x.jpg' },
         ],
       }),
     )
     const games = await createSearchService({ rawgApiKey: RAWG_KEY }, fetchFn).search('game', 'gta')
-    expect(games[0]).toMatchObject({ source: 'rawg', externalId: '3498', year: 2013, genres: ['Action'], coverUrl: 'https://media.rawg.io/x.jpg' })
-    expect(games[1]).toMatchObject({ year: null, coverUrl: '' })
+    expect(games[0]).toMatchObject({
+      source: 'rawg',
+      externalId: '3498',
+      year: 2013,
+      genres: ['Action'],
+      coverUrl: 'https://media.rawg.io/x.jpg',
+    })
+    // Without a cover from RAWG's CDN a hit is dropped.
+    expect(games).toHaveLength(1)
   })
 })
 

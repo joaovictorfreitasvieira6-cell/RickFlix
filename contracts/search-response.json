@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "source": "tmdb",
+      "externalId": "603",
+      "kind": "movie",
+      "title": "The Matrix",
+      "year": 1999,
+      "genres": ["Ação", "Ficção científica"],
+      "synopsis": "Neo.",
+      "coverUrl": "https://image.tmdb.org/t/p/w342/abc.jpg"
+    },
+    {
+      "source": "tmdb",
+      "externalId": "604",
+      "kind": "movie",
+      "title": "Sem data",
+      "year": null,
+      "genres": [],
+      "synopsis": "",
+      "coverUrl": ""
+    }
+  ]
+}

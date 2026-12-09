@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { LocalCatalogRepository, STORAGE_KEY } from './repository'
+import { LocalCatalogRepository, STORAGE_FULL_MESSAGE, STORAGE_KEY } from './repository'
 import { SEED_DATA } from '../data/seed'
 
 class MemoryStorage {
   private data = new Map<string, string>()
-  getItem(key: string) { return this.data.get(key) ?? null }
-  setItem(key: string, value: string) { this.data.set(key, value) }
+  getItem(key: string) {
+    return this.data.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value)
+  }
 }
 
 const FIXED_NOW = '2026-12-02T10:00:00.000Z'
@@ -32,7 +36,13 @@ describe('LocalCatalogRepository', () => {
 
   it('adds a work with a generated id and saves it', () => {
     const created = repository.addWork({
-      kind: 'game', title: 'Novo', year: 2024, genres: ['Puzzle'], synopsis: '', coverUrl: '', createdBy: 'me',
+      kind: 'game',
+      title: 'Novo',
+      year: 2024,
+      genres: ['Puzzle'],
+      synopsis: '',
+      coverUrl: '',
+      createdBy: 'me',
     })
     expect(created.id).toMatch(/^work-/)
     expect(repository.load().works.some((work) => work.id === created.id)).toBe(true)
@@ -47,7 +57,8 @@ describe('LocalCatalogRepository', () => {
 
   it('keeps one review per member and work: a second save updates it instead of adding one', () => {
     const first = repository.addReview({ workId: 'hades', memberId: 'me', rating: 2, text: 'primeira' })
-    const count = () => repository.load().reviews.filter((item) => item.workId === 'hades' && item.memberId === 'me').length
+    const count = () =>
+      repository.load().reviews.filter((item) => item.workId === 'hades' && item.memberId === 'me').length
     expect(count()).toBe(1)
 
     const second = repository.addReview({ workId: 'hades', memberId: 'me', rating: 5, text: 'segunda' })
@@ -103,6 +114,71 @@ describe('LocalCatalogRepository', () => {
   })
 })
 
+describe('storage quota', () => {
+  class FullStorage extends MemoryStorage {
+    full = true
+    override setItem(key: string, value: string) {
+      if (this.full) throw new Error('QuotaExceededError')
+      super.setItem(key, value)
+    }
+  }
+
+  it('does not throw when the browser cannot save; the change stays in memory and is reported', () => {
+    const storage = new FullStorage()
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(() =>
+      repo.addWork({
+        kind: 'movie',
+        title: 'Sem espaço',
+        year: 2024,
+        genres: ['Drama'],
+        synopsis: '',
+        coverUrl: '',
+        createdBy: 'me',
+      }),
+    ).not.toThrow()
+    expect(repo.load().works.some((work) => work.title === 'Sem espaço')).toBe(true)
+    expect(repo.lastSaveFailed()).toBe(true)
+  })
+
+  it('clears the failure flag after a save that succeeds', () => {
+    const storage = new FullStorage()
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    repo.addReview({ workId: 'hades', memberId: 'me', rating: 3, text: '' })
+    expect(repo.lastSaveFailed()).toBe(true)
+    storage.full = false
+    repo.addReview({ workId: 'hades', memberId: 'me', rating: 4, text: 'ok' })
+    expect(repo.lastSaveFailed()).toBe(false)
+  })
+
+  it('does not throw when reading the stored data fails', () => {
+    const broken = {
+      getItem: () => {
+        throw new Error('denied')
+      },
+      setItem: () => {},
+    }
+    const repo = new LocalCatalogRepository(broken, SEED_DATA, clock)
+    expect(repo.load().works).toHaveLength(SEED_DATA.works.length)
+  })
+})
+
+describe('local http in stored data', () => {
+  it('keeps a localhost cover only when the repository runs in development mode', () => {
+    const data = JSON.parse(JSON.stringify(SEED_DATA))
+    data.works[0].coverUrl = 'http://localhost:5173/capa.png'
+    const dev = new MemoryStorage()
+    dev.setItem(STORAGE_KEY, JSON.stringify(data))
+    expect(new LocalCatalogRepository(dev, SEED_DATA, clock, true).load().works[0].coverUrl).toBe(
+      'http://localhost:5173/capa.png',
+    )
+
+    const prod = new MemoryStorage()
+    prod.setItem(STORAGE_KEY, JSON.stringify(data))
+    expect(new LocalCatalogRepository(prod, SEED_DATA, clock, false).load().works[0].coverUrl).toBe('')
+  })
+})
+
 describe('tampered storage', () => {
   it('keeps the other reviews when one stored rating is wrong', () => {
     const storage = new MemoryStorage()
@@ -128,5 +204,42 @@ describe('tampered storage', () => {
     storage.setItem(STORAGE_KEY, JSON.stringify(data))
     const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
     expect(repo.load().works[0].coverUrl).toBe('')
+  })
+})
+
+describe('profile updates', () => {
+  it('saves profile fields for a member and keeps the rest unchanged', () => {
+    const storage = new MemoryStorage()
+    const repo = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    const updated = repo.updateMember('me', {
+      name: 'Eu',
+      topMovieIds: ['interstellar'],
+      avatarUrl: 'data:image/jpeg;base64,AAA',
+    })
+    expect(updated).toMatchObject({ name: 'Eu', topMovieIds: ['interstellar'] })
+    const reopened = new LocalCatalogRepository(storage, SEED_DATA, clock)
+    expect(reopened.getMember('me')).toMatchObject({
+      name: 'Eu',
+      avatarUrl: 'data:image/jpeg;base64,AAA',
+      handle: 'voce',
+    })
+  })
+
+  it('ignores unknown members', () => {
+    const repo = new LocalCatalogRepository(new MemoryStorage(), SEED_DATA, clock)
+    expect(repo.updateMember('ninguem', { name: 'x' })).toBeUndefined()
+  })
+
+  it('reports a clear error when the browser storage is full', () => {
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      },
+    }
+    const repo = new LocalCatalogRepository(full, SEED_DATA, clock)
+    expect(repo.updateMember('me', { name: 'x' })?.name).toBe('x')
+    expect(repo.lastSaveFailed()).toBe(true)
+    expect(STORAGE_FULL_MESSAGE).toMatch(/espaço cheio/)
   })
 })

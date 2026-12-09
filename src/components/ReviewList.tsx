@@ -23,7 +23,9 @@ export function ReviewList({ reviews, members, emptyText = 'Nenhuma avaliação 
             <StarRating value={review.rating} label={`Nota de ${nameOf(review.memberId)}`} />
           </header>
           {review.text && <p>{review.text}</p>}
-          <time className="muted" dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString('pt-BR')}</time>
+          <time className="muted" dateTime={review.createdAt}>
+            {new Date(review.createdAt).toLocaleDateString('pt-BR')}
+          </time>
         </li>
       ))}
     </ul>

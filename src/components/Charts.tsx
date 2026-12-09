@@ -29,17 +29,22 @@ export function RatingDistribution({ counts }: DistributionProps) {
   const total = counts.reduce((sum, count) => sum + count, 0)
   return (
     <ul className="distribution" aria-label="Distribuição das notas">
-      {counts.map((count, index) => {
-        const stars = counts.length - index
-        const percent = total === 0 ? 0 : Math.round((count / total) * 100)
-        return (
-          <li key={stars} className="distribution__row">
-            <span>{stars}★</span>
-            <div className="distribution__track"><div className="distribution__fill" style={{ width: `${percent}%` }} /></div>
-            <span className="muted">{count}</span>
-          </li>
-        )
-      })}
+      {/* counts[0] holds the 1-star total; show 5 stars first. */}
+      {counts
+        .map((count, index) => ({ count, stars: index + 1 }))
+        .reverse()
+        .map(({ count, stars }) => {
+          const percent = total === 0 ? 0 : Math.round((count / total) * 100)
+          return (
+            <li key={stars} className="distribution__row">
+              <span>{stars}★</span>
+              <div className="distribution__track">
+                <div className="distribution__fill" style={{ width: `${percent}%` }} />
+              </div>
+              <span className="muted">{count}</span>
+            </li>
+          )
+        })}
     </ul>
   )
 }

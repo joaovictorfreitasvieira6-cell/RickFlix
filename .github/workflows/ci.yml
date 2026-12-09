@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, Developer]
   pull_request:
-    branches: [main, Developer]
+    branches: [main, Developer, 'feat/**']
 
 jobs:
   frontend:

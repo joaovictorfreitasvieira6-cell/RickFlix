@@ -57,7 +57,7 @@ export interface MemberStats {
 export function memberStats(memberReviews: Review[], works: Work[]): MemberStats {
   const worksById = new Map(works.map((work) => [work.id, work]))
   const genreCount = new Map<string, number>()
-  const kindCounts: Record<WorkKind, number> = { movie: 0, game: 0 }
+  const kindCounts: Record<WorkKind, number> = { movie: 0, series: 0, game: 0 }
 
   memberReviews.forEach((review) => {
     const work = worksById.get(review.workId)
@@ -66,8 +66,8 @@ export function memberStats(memberReviews: Review[], works: Work[]): MemberStats
     work.genres.forEach((genre) => genreCount.set(genre, (genreCount.get(genre) ?? 0) + 1))
   })
 
-  const favouriteGenre = [...genreCount.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null
+  const favouriteGenre =
+    [...genreCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null
 
   return {
     reviewCount: memberReviews.length,
