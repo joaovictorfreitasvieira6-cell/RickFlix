@@ -5,7 +5,7 @@ Catálogo colaborativo de filmes e jogos que combina avaliações, lista pessoal
 ## Language
 
 **Obra**:
-Um filme ou jogo cadastrado no catálogo global, importado de provedores externos (TMDB/RAWG) ou criado manualmente.
+Um filme ou jogo cadastrado no catálogo global por importação canônica de provedores externos (TMDB para filmes, RAWG para jogos).
 _Avoid_: Filme (quando incluir jogos), título, item, mídia
 
 **Usuário**:
