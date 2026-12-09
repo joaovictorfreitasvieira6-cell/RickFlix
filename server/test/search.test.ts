@@ -55,7 +55,7 @@ describe('search service', () => {
     expect(new URL(calledUrl).searchParams.get('language')).toBe('pt-BR')
   })
 
-  it('normalizes RAWG results and drops non-https covers', async () => {
+  it('normalizes RAWG results and keeps only covers from its CDN', async () => {
     const fetchFn = vi.fn<FetchFn>().mockResolvedValue(
       jsonResponse({
         results: [
@@ -67,6 +67,7 @@ describe('search service', () => {
             background_image: 'https://media.rawg.io/x.jpg',
           },
           { id: 1, name: 'Old', released: null, genres: [], background_image: 'javascript:alert(1)' },
+          { id: 2, name: 'Elsewhere', background_image: 'https://example.com/x.jpg' },
         ],
       }),
     )
@@ -78,7 +79,8 @@ describe('search service', () => {
       genres: ['Action'],
       coverUrl: 'https://media.rawg.io/x.jpg',
     })
-    expect(games[1]).toMatchObject({ year: null, coverUrl: '' })
+    // Without a cover from RAWG's CDN a hit is dropped.
+    expect(games).toHaveLength(1)
   })
 })
 

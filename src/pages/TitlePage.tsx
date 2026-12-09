@@ -7,9 +7,9 @@ import { ReviewForm } from '../components/ReviewForm'
 import { ReviewList } from '../components/ReviewList'
 import { StarRating } from '../components/StarRating'
 import { WorkCover } from '../components/WorkCover'
-import { KIND_LABELS } from '../domain/kinds'
+import { KIND_LABELS, wantLabel } from '../domain/kinds'
 import { averageRating, ratingDistribution } from '../domain/stats'
-import type { Review, TitleKind } from '../domain/types'
+import type { Review, WorkKind } from '../domain/types'
 import { useCatalog } from '../state/useCatalog'
 import { asWork } from '../titles/titlePaths'
 import { useTitlesApi } from '../titles/titlesStore'
@@ -17,7 +17,7 @@ import { messageOf, useLoad } from '../titles/useLoad'
 
 export function TitlePage() {
   const { kind, externalId = '' } = useParams()
-  if (kind !== 'movie' && kind !== 'series') return <NotATitle />
+  if (kind !== 'movie' && kind !== 'series' && kind !== 'game') return <NotATitle />
   return <Title key={`${kind}:${externalId}`} kind={kind} externalId={externalId} />
 }
 
@@ -31,8 +31,8 @@ function NotATitle() {
   )
 }
 
-/** A TMDB title: its data, the group's ratings (from the server), your rating and "want to watch". */
-function Title({ kind, externalId }: { kind: TitleKind; externalId: string }) {
+/** A TMDB or RAWG title: its data, the group's ratings (from the server), your rating and "want to watch/play". */
+function Title({ kind, externalId }: { kind: WorkKind; externalId: string }) {
   const api = useTitlesApi()
   const { titles } = useCatalog()
   const { member } = useSession()
@@ -92,12 +92,17 @@ function Title({ kind, externalId }: { kind: TitleKind; externalId: string }) {
               </li>
             ))}
           </ul>
-          <p>{work.synopsis || 'Sem sinopse em português.'}</p>
+          {data.title.platforms && data.title.platforms.length > 0 && (
+            <p className="muted">Plataformas: {data.title.platforms.join(', ')}</p>
+          )}
+          <p className="synopsis">
+            {work.synopsis || (kind === 'game' ? 'Sem sinopse.' : 'Sem sinopse em português.')}
+          </p>
           <div className="work-hero__actions">
             <StarRating value={averageRating(reviews)} label="Média do grupo" />
             <span className="muted">{reviews.length} avaliação(ões)</span>
             <button type="button" className="button" onClick={wantToWatch} disabled={saving || !!data.watchStatus}>
-              {data.watchStatus ? 'Já está na sua lista' : 'Quero assistir'}
+              {data.watchStatus ? 'Já está na sua lista' : wantLabel(kind)}
             </button>
           </div>
           {listError && (

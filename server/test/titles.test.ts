@@ -74,7 +74,7 @@ describe('GET /api/browse', () => {
   it('needs a session and validates the query', async () => {
     const { app, get } = await start()
     expect((await app.inject({ url: '/api/browse?kind=movie' })).statusCode).toBe(401)
-    for (const query of ['kind=game', 'kind=movie&list=x', 'kind=movie&page=501', 'kind=movie&page=0']) {
+    for (const query of ['kind=book', 'kind=movie&list=x', 'kind=movie&page=501', 'kind=movie&page=0']) {
       expect((await get(`/api/browse?${query}`)).statusCode).toBe(400)
     }
   })

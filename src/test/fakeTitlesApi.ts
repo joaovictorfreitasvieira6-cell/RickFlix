@@ -1,9 +1,9 @@
 import type { ExternalWorkResult } from '../domain/externalWork'
-import type { TitleKind } from '../domain/types'
+import type { WorkKind } from '../domain/types'
 import { TitlesError, type GroupCatalog, type ServerWork, type TitlesApi } from '../titles/TitlesApi'
 
-export const result = (kind: TitleKind, externalId: string, title: string): ExternalWorkResult => ({
-  source: 'tmdb',
+export const result = (kind: WorkKind, externalId: string, title: string): ExternalWorkResult => ({
+  source: kind === 'game' ? 'rawg' : 'tmdb',
   externalId,
   kind,
   title,
@@ -28,16 +28,16 @@ export class FakeTitlesApi implements TitlesApi {
   }
 
   /** Genre ids whose list fails. */
-  readonly failGenres = new Set<number>()
+  readonly failGenres = new Set<number | string>()
 
-  async browse(kind: TitleKind, list: string, page: number, genre?: number) {
+  async browse(kind: WorkKind, list: string, page: number, genre?: number | string) {
     this.calls.push(`browse ${kind} ${list} ${page}${genre === undefined ? '' : ` ${genre}`}`)
     if (genre !== undefined && this.failGenres.has(genre)) throw new TitlesError('Falhou.', 500)
     const results = this.titles.filter((item) => item.kind === kind)
     return { results: page === 1 ? results : [result(kind, '700', 'Da página 2')], page, totalPages: 2 }
   }
 
-  async title(kind: TitleKind, externalId: string) {
+  async title(kind: WorkKind, externalId: string) {
     const title = this.find(kind, externalId)
     const work = this.catalog.works.find((item) => item.id === `srv-${externalId}` && item.kind === kind) ?? null
     const reviews = this.catalog.reviews
@@ -49,7 +49,7 @@ export class FakeTitlesApi implements TitlesApi {
     return { title, work, reviews, watchStatus: (work && this.watch.get(work.id)) ?? null }
   }
 
-  async saveReview(kind: TitleKind, externalId: string, rating: number, text: string) {
+  async saveReview(kind: WorkKind, externalId: string, rating: number, text: string) {
     const work = this.write(kind, externalId)
     this.catalog.reviews.unshift({
       id: `rev-${this.catalog.reviews.length}`,
@@ -62,7 +62,7 @@ export class FakeTitlesApi implements TitlesApi {
     return { work }
   }
 
-  async saveWatch(kind: TitleKind, externalId: string, status: 'want' | 'done') {
+  async saveWatch(kind: WorkKind, externalId: string, status: 'want' | 'done') {
     const work = this.write(kind, externalId)
     this.watch.set(work.id, status)
     return { work }
@@ -77,13 +77,13 @@ export class FakeTitlesApi implements TitlesApi {
     return structuredClone(this.catalog)
   }
 
-  private find(kind: TitleKind, externalId: string) {
+  private find(kind: WorkKind, externalId: string) {
     const title = this.titles.find((item) => item.kind === kind && item.externalId === externalId)
     if (!title) throw new TitlesError('Título não encontrado.', 404)
     return title
   }
 
-  private write(kind: TitleKind, externalId: string) {
+  private write(kind: WorkKind, externalId: string) {
     if (this.failWrites) throw new TitlesError('O servidor não respondeu como esperado (erro 500).', 500)
     const work = serverWork(this.find(kind, externalId))
     if (!this.catalog.works.some((item) => item.id === work.id && item.kind === kind)) this.catalog.works.unshift(work)

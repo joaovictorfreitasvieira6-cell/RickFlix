@@ -1,5 +1,5 @@
 import { AppError } from '../domain/errors.js'
-import type { SearchResult, TitleKind, WorkKind } from '../domain/types.js'
+import type { SearchResult, WorkKind } from '../domain/types.js'
 import { TtlCache } from './ttl-cache.js'
 
 /** One external catalog (TMDB, RAWG, fixtures). */
@@ -15,10 +15,10 @@ export interface BrowsePage {
   totalPages: number
 }
 
-/** A catalog of films or series that can also be browsed. */
+/** A catalog of films, series or games that can also be browsed. */
 export interface TitleCatalog extends SearchProvider {
-  /** `genre` is a TMDB genre id of this catalog's kind. */
-  browse(list: BrowseList, page: number, genre?: number): Promise<BrowsePage>
+  /** `genre` is a TMDB genre id of this catalog's kind, or a RAWG category slug. */
+  browse(list: BrowseList, page: number, genre?: number | string): Promise<BrowsePage>
   /** Undefined when the catalog has no such title. */
   details(externalId: string): Promise<SearchResult | undefined>
 }
@@ -53,24 +53,21 @@ export class SearchService {
   private readonly lists = new TtlCache<BrowsePage>(CACHE_TTL_MS)
   private readonly titleDetails = new TtlCache<SearchResult | undefined>(CACHE_TTL_MS)
 
-  constructor(
-    private readonly titles: Record<TitleKind, TitleCatalog>,
-    private readonly games: SearchProvider,
-  ) {}
+  constructor(private readonly catalogs: Record<WorkKind, TitleCatalog>) {}
 
   search(kind: WorkKind, query: string): Promise<SearchResult[]> {
-    return (kind === 'game' ? this.games : this.titles[kind]).search(query)
+    return this.catalogs[kind].search(query)
   }
 
-  browse(kind: TitleKind, list: BrowseList, page: number, genre?: number): Promise<BrowsePage> {
-    // With a genre, trending and popular are the same TMDB query, so they share one cache entry.
-    const effective = genre !== undefined && list === 'trending' ? 'popular' : list
+  browse(kind: WorkKind, list: BrowseList, page: number, genre?: number | string): Promise<BrowsePage> {
+    // With a genre, TMDB's trending and popular are the same query, so they share one cache entry.
+    const effective = kind !== 'game' && genre !== undefined && list === 'trending' ? 'popular' : list
     return this.lists.get(`${kind}:${effective}:${page}:${genre ?? ''}`, () =>
-      this.titles[kind].browse(effective, page, genre),
+      this.catalogs[kind].browse(effective, page, genre),
     )
   }
 
-  details(kind: TitleKind, externalId: string): Promise<SearchResult | undefined> {
-    return this.titleDetails.get(`${kind}:${externalId}`, () => this.titles[kind].details(externalId))
+  details(kind: WorkKind, externalId: string): Promise<SearchResult | undefined> {
+    return this.titleDetails.get(`${kind}:${externalId}`, () => this.catalogs[kind].details(externalId))
   }
 }

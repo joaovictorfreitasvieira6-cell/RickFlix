@@ -81,7 +81,7 @@ export function AppShell() {
           <SessionBox />
         </div>
         <p className="sidebar__footer muted">
-          Notas de filmes e séries ficam no servidor do grupo. O perfil ainda é deste navegador.
+          Notas de filmes, séries e jogos ficam no servidor do grupo. O perfil ainda é deste navegador.
         </p>
       </aside>
       <main className="content">

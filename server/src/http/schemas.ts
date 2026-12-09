@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isGameCategory } from '../search/rawg-provider.js'
 import { isGenreId } from '../search/tmdb-provider.js'
 import { AppError } from '../domain/errors.js'
 
@@ -69,21 +70,25 @@ export const searchQuerySchema = z.object({
 
 export const browseQuerySchema = z
   .object({
-    kind: titleKindSchema,
+    kind: kindSchema,
     list: z.enum(['trending', 'popular', 'top_rated']).default('trending'),
     page: z.coerce.number().int().min(1).max(500).default(1),
-    genre: z.coerce.number().int().optional(),
+    // A TMDB genre id for films and series, a RAWG category for games. Only known values pass.
+    genre: z.string().max(40).optional(),
   })
-  .refine(({ kind, genre }) => genre === undefined || isGenreId(kind, genre), {
-    path: ['genre'],
-    message: 'Unknown genre for this kind',
-  })
+  .refine(
+    ({ kind, genre }) =>
+      genre === undefined ||
+      (kind === 'game' ? isGameCategory(genre) : /^\d+$/.test(genre) && isGenreId(kind, Number(genre))),
+    { path: ['genre'], message: 'Unknown genre for this kind' },
+  )
 
-export const titleParamsSchema = z.object({
-  kind: titleKindSchema,
-  // A TMDB id, or a fixture id when no key is configured.
-  externalId: z.string().regex(/^(\d{1,10}|fixture-\d{1,6})$/),
-})
+// A TMDB or RAWG id, or a fixture id when no key is configured.
+const externalIdSchema = z.string().regex(/^(\d{1,10}|fixture-\d{1,6})$/)
+
+export const titleParamsSchema = z.object({ kind: titleKindSchema, externalId: externalIdSchema })
+
+export const gameParamsSchema = z.object({ externalId: externalIdSchema })
 
 export const workListQuerySchema = z.object({ kind: kindSchema.optional() })
 

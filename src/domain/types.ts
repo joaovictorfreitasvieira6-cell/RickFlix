@@ -1,9 +1,6 @@
 /** Kinds of works a friend can log. */
 export type WorkKind = 'movie' | 'series' | 'game'
 
-/** Kinds that come from TMDB. */
-export type TitleKind = Exclude<WorkKind, 'game'>
-
 /** A film or game in the shared catalog. */
 export interface Work {
   id: string

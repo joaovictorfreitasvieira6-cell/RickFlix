@@ -100,7 +100,7 @@ export class TmdbCatalog implements TitleCatalog {
     return (body?.results ?? []).slice(0, MAX_RESULTS).map((item) => this.normalize(item))
   }
 
-  async browse(list: BrowseList, page: number, genre?: number): Promise<BrowsePage> {
+  async browse(list: BrowseList, page: number, genre?: number | string): Promise<BrowsePage> {
     let path = list === 'trending' ? `/trending/${this.segment}/week` : `/${this.segment}/${list}`
     const params: Record<string, string> = { region: 'BR', page: String(page) }
     if (genre !== undefined) {
