@@ -1,5 +1,7 @@
 ## Agent skills
 
+Optional but recommended for contributors working with AI agents: install Matt Pocock's engineering skills (`mattpocock/skills`) and Impeccable so issue workflows, TDD, reviews, and design checks match this repo's setup.
+
 ### Issue tracker
 
 GitHub Issues (`joaovictorfreitasvieira6-cell/RickFlix`, via `gh` CLI). See `docs/agents/issue-tracker.md`.
