@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 
 describe('navigation', () => {
-  it('shows the four sections in the sidebar', () => {
+  it('shows the four sections in the navigation dock', () => {
     renderAt('/')
     const menu = screen.getByRole('navigation')
     for (const label of ['Painel', 'Explorar', 'Perfil', 'Minha Dimensão']) {
@@ -50,6 +50,15 @@ describe('navigation', () => {
 })
 
 describe('work page', () => {
+  it('labels threads as a local preview and requires confirmation to reveal a spoiler', async () => {
+    renderAt('/works/outer-wilds')
+    const user = userEvent.setup()
+    expect(screen.getByText(/tópicos, respostas e votos não são salvos/)).toBeInTheDocument()
+    const reveal = screen.getAllByRole('button', { name: 'Revelar spoiler' })[0]
+    await user.click(reveal)
+    expect(reveal).not.toBeInTheDocument()
+  })
+
   it('lets you rate a work and write a review, and shows it afterwards', async () => {
     renderAt('/works/outer-wilds')
     const user = userEvent.setup()

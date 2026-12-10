@@ -1,98 +1,190 @@
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import { useCatalog } from '../state/useCatalog'
-import { SessionBox } from './SessionBox'
-import { NavIcon } from './NavIcon'
-import { TmdbCredit } from './TmdbCredit'
-import { useTheme } from '../theme/useTheme'
-import { THEMES, THEME_LABELS } from '../theme/theme'
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useCatalog } from '../state/useCatalog';
+import { useTheme } from '../theme/useTheme';
+import { THEMES, THEME_LABELS } from '../theme/theme';
+import { SessionBox } from './SessionBox';
+import { TmdbCredit } from './TmdbCredit';
+import { SumiEStage } from "./SumiEStage";
+
+interface ChannelConfig {
+  id: string;
+  code: string;
+  freq: string;
+  accentHex: string;
+  washFilter: string;
+}
 
 const MENU = [
-  { to: '/', label: 'Painel', end: true, icon: 'home' as const },
-  { to: '/explore', label: 'Explorar', icon: 'search' as const },
-  { to: '/profile', label: 'Perfil', icon: 'user' as const },
-  { to: '/my-list', label: 'Minha Dimensão', icon: 'bookmark' as const },
-]
+  { to: "/", label: "Painel", channelId: "dashboard", end: true },
+  { to: "/explore", label: "Explorar", channelId: "explore" },
+  { to: "/my-list", label: "Minha Dimensão", channelId: "mylist" },
+];
 
-/**
- * Desktop: fixed sidebar with the menu, colour mode and account.
- * Phone: a top bar with the name, a bottom bar with icons, and the colour mode and account in a panel opened from "Conta".
- */
-export function AppShell() {
-  const { storageError } = useCatalog()
-  const [theme, setTheme] = useTheme()
-  const [accountOpen, setAccountOpen] = useState(false)
+const CHANNELS: Record<string, ChannelConfig> = {
+  dashboard: {
+    id: "dashboard",
+    code: "CH-137",
+    freq: "140.15",
+    accentHex: "#dc3b54",
+    washFilter: "hue-rotate(-36deg) saturate(1.05) contrast(1.06)",
+  },
+  explore: {
+    id: "explore",
+    code: "CH-204",
+    freq: "140.48",
+    accentHex: "#58b5c2",
+    washFilter: "hue-rotate(148deg) saturate(0.85) contrast(1.08)",
+  },
+  work: {
+    id: "work",
+    code: "CH-074",
+    freq: "140.96",
+    accentHex: "#ddb042",
+    washFilter: "saturate(0.92) contrast(1.06)",
+  },
+  mylist: {
+    id: "mylist",
+    code: "CH-064",
+    freq: "140.85",
+    accentHex: "#8ba64e",
+    washFilter: "hue-rotate(38deg) saturate(0.88) contrast(1.06)",
+  },
+  profile: {
+    id: "profile",
+    code: "CH-001",
+    freq: "141.80",
+    accentHex: "#c9a96e",
+    washFilter: "saturate(0.65) contrast(1.05)",
+  },
+};
+
+function resolveChannel(pathname: string): ChannelConfig {
+  if (pathname === "/") return CHANNELS.dashboard;
+  if (pathname.startsWith("/explore")) return CHANNELS.explore;
+  if (pathname.startsWith("/my-list")) return CHANNELS.mylist;
+  if (pathname.startsWith("/works/")) return CHANNELS.work;
+  if (pathname.startsWith("/profile")) return CHANNELS.profile;
+  return CHANNELS.work;
+}
+
+/** Artistic operator/account icon (geometric MGS codec silhouette + reticle frame) */
+function IconOperator() {
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand__portal" aria-hidden="true" />
-          <span>RickFlix</span>
-        </div>
-      </header>
-      <aside className={accountOpen ? 'sidebar sidebar--account-open' : 'sidebar'} aria-label="Menu principal">
-        <div className="brand sidebar__brand">
-          <span className="brand__portal" aria-hidden="true" />
-          <span>RickFlix</span>
-        </div>
-        <nav>
-          <ul className="sidebar__menu">
-            {MENU.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')}
-                  onClick={() => setAccountOpen(false)}
-                >
-                  <NavIcon name={item.icon} />
-                  <span>{item.label}</span>
-                </NavLink>
-              </li>
-            ))}
-            <li className="sidebar__account-toggle-item">
-              <button
-                type="button"
-                className="nav-link sidebar__account-toggle"
-                aria-expanded={accountOpen}
-                aria-controls="account-panel"
-                onClick={() => setAccountOpen((open) => !open)}
-              >
-                <NavIcon name="sliders" />
-                <span>Conta</span>
-              </button>
-            </li>
-          </ul>
-        </nav>
-        <div id="account-panel" className="sidebar__account">
-          <div className="theme-switch" role="group" aria-label="Modo de cor">
-            {THEMES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className="theme-switch__option"
-                aria-pressed={theme === mode}
-                onClick={() => setTheme(mode)}
-              >
-                {THEME_LABELS[mode]}
-              </button>
-            ))}
-          </div>
-          <SessionBox />
-        </div>
-        <p className="sidebar__footer muted">
-          Notas de filmes, séries e jogos ficam no servidor do grupo. O perfil ainda é deste navegador.
-        </p>
-      </aside>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2.5 6V2.5H6M14 2.5H17.5V6M17.5 14V17.5H14M6 17.5H2.5V14"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="square"
+      />
+      <circle cx="10" cy="8" r="2.6" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M5.75 15.25C6.45 12.95 8 11.75 10 11.75C12 11.75 13.55 12.95 14.25 15.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function AppShell() {
+  const { pathname } = useLocation();
+  const { storageError } = useCatalog();
+  const [theme, setTheme] = useTheme();
+  const channel = resolveChannel(pathname);
+
+  return (
+    <div className="app-shell codec-shell" data-channel={channel.id}>
+      <SumiEStage
+        accentHex={channel.accentHex}
+        washFilter={channel.washFilter}
+      />
+
       <main className="content">
-        {storageError && (
-          <p className="msg msg--error" role="alert">
-            {storageError}
-          </p>
-        )}
+        {storageError && <p className="msg msg--error" role="alert">{storageError}</p>}
         <Outlet />
         <TmdbCredit />
       </main>
+
+      <div className="dock-stage">
+        <header className="codec-deck" aria-label="Deck de navegação RickFlix">
+          <div className="codec-deck__bezel">
+            <Link to="/" className="deck-brand" aria-label="RickFlix">
+              <span className="deck-brand__led" aria-hidden="true" />
+              <span className="deck-brand__name">RickFlix</span>
+            </Link>
+
+            <nav className="codec-deck__nav" aria-label="Menu principal">
+              <ul className="codec-deck__keys">
+                {MENU.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) =>
+                        isActive ? "deck-key deck-key--active" : "deck-key"
+                      }
+                    >
+                      <span className="deck-key__cap">{item.label}</span>
+                    </NavLink>
+                  </li>
+                ))}
+                <li>
+                  <NavLink
+                    to="/profile"
+                    aria-label="Perfil"
+                    title="Minha conta e perfil"
+                    className={({ isActive }) =>
+                      isActive
+                        ? "deck-key deck-key--icon deck-key--active"
+                        : "deck-key deck-key--icon"
+                    }
+                  >
+                    <span className="deck-key__cap deck-key__cap--icon">
+                      <IconOperator />
+                    </span>
+                  </NavLink>
+                </li>
+                <li>
+                  <details className="codec-account">
+                    <summary className="deck-key"><span className="deck-key__cap">Conta</span></summary>
+                    <div className="codec-account__panel">
+                      <div className="theme-switch" role="group" aria-label="Modo de cor">
+                        {THEMES.map((mode) => (
+                          <button key={mode} type="button" className="theme-switch__option"
+                            aria-pressed={theme === mode} onClick={() => setTheme(mode)}>{THEME_LABELS[mode]}</button>
+                        ))}
+                      </div>
+                      <SessionBox />
+                    </div>
+                  </details>
+                </li>
+              </ul>
+            </nav>
+
+            <div
+              className="codec-deck__tuner"
+              aria-label="Canal e frequência atual"
+            >
+              <span className="deck-tuner__channel">{channel.code}</span>
+              <span className="deck-tuner__bars" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="deck-tuner__freq">{channel.freq}</span>
+            </div>
+          </div>
+        </header>
+      </div>
     </div>
-  )
+  );
 }

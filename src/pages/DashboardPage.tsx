@@ -52,7 +52,16 @@ export function DashboardPage() {
         <p className="muted">O que está em alta e o que o grupo achou.</p>
       </header>
 
-      <TrendingMovies />
+      <section className="tv-monitor" aria-label="TV Interdimensional">
+        <div className="tv-monitor__bar">
+          <span className="tv-monitor__signal">
+            <i className="tv-monitor__pulse" aria-hidden="true" />
+            TV INTERDIMENSIONAL
+          </span>
+          <span className="mono-meta">SINAL C-137</span>
+        </div>
+        <div className="tv-monitor__screen"><TrendingMovies /></div>
+      </section>
       <LazyShelf title="Séries em alta" kind="series" list="trending" />
       <LazyShelf title="Jogos em alta" kind="game" list="trending" />
       {CATEGORIES.map((shelf) => (

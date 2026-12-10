@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T21:10:00-03:00",
+  "title": "Design System: RickFlix V1 — Chromatic Codec Cinema",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-void": {
+        "role": "neutral",
+        "displayName": "Obsidian Void",
+        "canonical": "#0b0d14",
+        "tonalRamp": [
+          "#05060a",
+          "#080a10",
+          "#0b0d14",
+          "#111622",
+          "#171d2c",
+          "#242d42",
+          "#5d6882",
+          "#e8ebf2"
+        ]
+      },
+      "crimson-broadcast": {
+        "role": "primary",
+        "displayName": "Crimson Broadcast",
+        "canonical": "#dc264c",
+        "tonalRamp": [
+          "#3a0814",
+          "#6b0f24",
+          "#a41838",
+          "#dc264c",
+          "#eb385d",
+          "#f46b87",
+          "#f8a6b7",
+          "#fde5ea"
+        ]
+      },
+      "tactical-cyan": {
+        "role": "secondary",
+        "displayName": "Tactical Cyan",
+        "canonical": "#58b5c2",
+        "tonalRamp": [
+          "#0e2428",
+          "#1a4249",
+          "#2c6872",
+          "#418f9c",
+          "#58b5c2",
+          "#84ccd6",
+          "#b8e3e9",
+          "#e5f6f8"
+        ]
+      },
+      "ochre-rating": {
+        "role": "tertiary",
+        "displayName": "Ochre Rating",
+        "canonical": "#c9a23f",
+        "tonalRamp": [
+          "#2d2209",
+          "#523f12",
+          "#7d611f",
+          "#a6822d",
+          "#c9a23f",
+          "#dcbe6d",
+          "#ecda9f",
+          "#f8f1d7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Work Dossier hero titles and top-level page headings."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Uppercase section headings across catalog and threads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Long-form reviews, thread prose, and synopses."
+      },
+      "label": {
+        "displayName": "Tabular Meta",
+        "purpose": "Upvotes, scores, years, timestamps, and status badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-elevated",
+        "value": "0 12px 28px rgba(4, 6, 12, 0.45)",
+        "purpose": "Active carousel focal cover elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dossier-settle",
+        "value": "0.38s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Subtle settle transition on Work Dossier entry."
+      },
+      {
+        "name": "control-transition",
+        "value": "0.18s ease",
+        "purpose": "Standard border, color, and background state transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "1024px" },
+      { "name": "mobile", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary crimson CTA for creating reviews, threads, and revealing spoilers.",
+      "html": "<button class=\"ds-btn-primary\">Salvar avaliação</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.58rem 0.95rem; border-radius: 6px; border: 1px solid #dc264c; background: #dc264c; color: #ffffff; font-family: 'Public Sans', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease; } .ds-btn-primary:hover { background: #eb385d; border-color: #eb385d; } .ds-btn-primary:focus-visible { outline: 2px solid #58b5c2; outline-offset: 2px; }"
+    },
+    {
+      "name": "Watchlist Cyan Button",
+      "kind": "button",
+      "refersTo": "button-cyan",
+      "description": "Active Minha Dimensão state button with tactical cyan hairline border.",
+      "html": "<button class=\"ds-btn-cyan\">Na Minha Dimensão · Concluída</button>",
+      "css": ".ds-btn-cyan { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.58rem 0.95rem; border-radius: 6px; border: 1px solid rgba(88, 181, 194, 0.36); background: rgba(88, 181, 194, 0.12); color: #d9f3f7; font-family: 'Public Sans', sans-serif; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: border-color 0.18s ease; } .ds-btn-cyan:hover { border-color: #58b5c2; } .ds-btn-cyan:focus-visible { outline: 2px solid #58b5c2; outline-offset: 2px; }"
+    },
+    {
+      "name": "Spoiler Shield Gate",
+      "kind": "custom",
+      "refersTo": "spoiler-gate",
+      "description": "Explicit confirmation gate protecting marked thread or reply spoilers.",
+      "html": "<div class=\"ds-spoiler-gate\"><span>Conteúdo marcado com spoiler. Confirme para revelar.</span><button class=\"ds-spoiler-btn\">Revelar spoiler</button></div>",
+      "css": ".ds-spoiler-gate { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0.95rem; border-radius: 6px; border: 1px solid rgba(220, 38, 76, 0.48); background: rgba(220, 38, 76, 0.09); color: #f8c2cd; font-family: 'Public Sans', sans-serif; font-size: 0.86rem; } .ds-spoiler-btn { padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid #dc264c; background: #dc264c; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; }"
+    },
+    {
+      "name": "Upvote Rail Button",
+      "kind": "chip",
+      "refersTo": "thread-card",
+      "description": "Tabular monospace upvote counter anchored to the left of each community thread.",
+      "html": "<button class=\"ds-upvote\" aria-pressed=\"true\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M3.5 10L8 5.5L12.5 10\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>43</span></button>",
+      "css": ".ds-upvote { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: 56px; padding: 0.5rem 0.25rem; border-radius: 6px; border: 1px solid #dc264c; background: rgba(220, 38, 76, 0.14); color: #ff8aa0; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }"
+    },
+    {
+      "name": "HUD Framed Dossier Header",
+      "kind": "card",
+      "refersTo": "thread-card",
+      "description": "Signature 1px tactical cyan corner-bracket frame anchoring each Work Page.",
+      "html": "<div class=\"ds-hud-frame\"><h2 class=\"ds-hud-title\">INTERESTELAR</h2></div>",
+      "css": ".ds-hud-frame { position: relative; padding: 1.25rem 1.5rem; background: linear-gradient(100deg, rgba(17, 22, 34, 0.96), rgba(42, 16, 30, 0.62)); border-top: 1px solid rgba(88, 181, 194, 0.28); border-bottom: 1px solid rgba(88, 181, 194, 0.28); } .ds-hud-frame::before { content: ''; position: absolute; top: -1px; left: 0; width: 16px; height: 16px; border-top: 2px solid #58b5c2; border-left: 2px solid #58b5c2; } .ds-hud-frame::after { content: ''; position: absolute; bottom: -1px; right: 0; width: 16px; height: 16px; border-bottom: 2px solid #58b5c2; border-right: 2px solid #58b5c2; } .ds-hud-title { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 2.2rem; letter-spacing: 0.06em; color: #f1efe9; text-shadow: -1.5px 0 rgba(220, 38, 76, 0.45), 1.5px 0 rgba(88, 181, 194, 0.45); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Chromatic Codec Cinema",
+    "overview": "RickFlix is a Portuguese-first (PT-BR) catalog and discussion platform for films and games. Its visual language combines late-night Adult Swim / Rick & Morty editorial broadcast energy with Metal Gear Solid / Yoji Shinkawa optical HUD discipline: deep obsidian-indigo grounds, committed crimson broadcast actions, 1px tactical cyan framing brackets, and ochre-gold rating telemetry.",
+    "keyCharacteristics": [
+      "Dark mode as the single V1 default, tuned for night-time cinema and gaming sessions.",
+      "Structural restraint: 1px tactical cyan corner brackets frame the primary Work Dossier without cluttering reading flows.",
+      "Tabular numeric discipline (JetBrains Mono) for upvote counts, ratings, years, and timestamps.",
+      "Explicit tactile Spoiler Gate requiring deliberate confirmation before revealing marked thread or reply content."
+    ],
+    "rules": [
+      {
+        "name": "The Four-Role Signal Rule",
+        "body": "Every hue owns one job and never bleeds into another: crimson-broadcast (#dc264c) owns primary CTAs, active navigation underlines, and spoiler alerts; tactical-cyan (#58b5c2) owns structural HUD brackets, links, and focus rings; ochre-rating (#c9a23f) owns star ratings, score totals, and distribution bars; obsidian-void (#0b0d14) and surface-dossier (#111622) carry all reading space.",
+        "section": "colors"
+      },
+      {
+        "name": "The Broadcast-to-Dossier Scale Rule",
+        "body": "Display titles use uppercase Barlow Condensed (700) with wide tracking (0.06em) and a subtle 1.5px crimson/cyan chromatic edge on the Work Dossier hero; all body text and long-form reviews stay in Public Sans at 65–70ch max measure; numeric metadata and badges use JetBrains Mono with tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-Hairline Elevation Rule",
+        "body": "Depth is declared through tonal stepping (#080a10 -> #0b0d14 -> #111622 -> #171d2c) and crisp 1px borders rather than drop shadows. Only active carousel focal covers use --shadow-elevated. Zero neon glow halos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep crimson-broadcast (#dc264c), tactical-cyan (#58b5c2), and ochre-rating (#c9a23f) strictly bound to their four semantic roles.",
+      "Do use JetBrains Mono with tabular-nums for upvotes, ratings, counts, years, and timestamps.",
+      "Do use crisp inline SVGs (1.5px–1.75px stroke) for all interface icons and respect prefers-reduced-motion.",
+      "Do theme browser surfaces (::selection, caret-color, :focus-visible, custom scrollbars) from the system palette."
+    ],
+    "donts": [
+      "Don't add neon green/cyan glow halos, heavy cyberpunk gradients, or box-shadow outlines around cards and text.",
+      "Don't place kickers or eyebrow labels above headings; let each heading carry its own weight.",
+      "Don't use one-sided accent bars on rounded cards or repeating-linear-gradient hazard stripes on spoiler gates.",
+      "Don't substitute unicode symbols or emojis for interface icons, and never commit copyrighted cover imagery."
+    ]
+  }
+}
