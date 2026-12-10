@@ -1,6 +1,6 @@
 import { KIND_LABELS } from '../domain/kinds';
 import { titleRef, titleUrl } from '../titles/titlePaths';
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useCatalog } from "../state/useCatalog";
 import {
@@ -168,6 +168,7 @@ export function WorkPage() {
   const [draftSpoiler, setDraftSpoiler] = useState(false);
   const [replyDraft, setReplyDraft] = useState("");
   const [replySpoiler, setReplySpoiler] = useState(false);
+  const nextPreviewId = useRef(0);
 
   if (!work) {
     return (
@@ -226,7 +227,7 @@ export function WorkPage() {
     if (!title || !body) return;
 
     const created: DemoThread = {
-      id: `t-new-${Date.now()}`,
+      id: `t-new-${++nextPreviewId.current}`,
       workId: work.id,
       title,
       authorName: currentMember?.name ?? "Você",
@@ -259,7 +260,7 @@ export function WorkPage() {
     if (!body) return;
 
     const newReply: DemoReply = {
-      id: `r-new-${Date.now()}`,
+      id: `r-new-${++nextPreviewId.current}`,
       authorName: currentMember?.name ?? "Você",
       authorHandle: (currentMember?.name ?? "voce")
         .toLowerCase()
@@ -747,7 +748,9 @@ export function WorkPage() {
               key={mine?.id ?? "new"}
               initialRating={mine?.rating ?? 0}
               initialText={mine?.text ?? ""}
-              onSubmit={(rating, text) => addReview(work.id, rating, text)}
+              onSubmit={(rating, text) => {
+                addReview(work.id, rating, text);
+              }}
             />
           </section>
 
