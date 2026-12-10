@@ -28,6 +28,6 @@ describe('unknown address', () => {
       </SignedIn>,
     )
     expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeInTheDocument()
-    expect(screen.getByRole('complementary', { name: 'Menu principal' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Menu principal' })).toBeInTheDocument()
   })
 })
