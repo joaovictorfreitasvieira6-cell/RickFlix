@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  importWorkSchema,
-  registerSchema,
-  reviewSchema,
-  workDetailsSchema,
-} from '../src/http/schemas.js'
+import { importWorkSchema, registerSchema, reviewSchema, workDetailsSchema } from '../src/http/schemas.js'
 import { loadConfig } from '../src/config.js'
 
 describe('reviewSchema', () => {
@@ -90,24 +85,41 @@ describe('loadConfig hardening', () => {
     expect(() => loadConfig({ ...base, TRUST_PROXY: 'true' })).toThrow(/TRUST_PROXY/)
     expect(() => loadConfig({ ...base, TRUST_PROXY: 'not-an-ip' })).toThrow(/TRUST_PROXY/)
     expect(loadConfig({ ...base, TRUST_PROXY: '1' }).trustProxy).toBe(1)
-    expect(loadConfig({ ...base, TRUST_PROXY: '127.0.0.1, 10.0.0.0/8' }).trustProxy).toEqual(['127.0.0.1', '10.0.0.0/8'])
+    expect(loadConfig({ ...base, TRUST_PROXY: '127.0.0.1, 10.0.0.0/8' }).trustProxy).toEqual([
+      '127.0.0.1',
+      '10.0.0.0/8',
+    ])
     expect(loadConfig(base).trustProxy).toBe(false)
   })
 
-  it.each(['0.0.0.0/0', '::/0', '10.0.0.0/7', 'fd00::/16', '10.0.0.0/33', '10.0.0.0/abc', '10.0.0.0/8/1', '127.0.0.1, 0.0.0.0/0'])(
-    'rejects TRUST_PROXY range %s',
-    (range) => {
-      expect(() => loadConfig({ ...base, TRUST_PROXY: range })).toThrow(/TRUST_PROXY/)
-    },
-  )
+  it.each([
+    '0.0.0.0/0',
+    '::/0',
+    '10.0.0.0/7',
+    'fd00::/16',
+    '10.0.0.0/33',
+    '10.0.0.0/abc',
+    '10.0.0.0/8/1',
+    '127.0.0.1, 0.0.0.0/0',
+  ])('rejects TRUST_PROXY range %s', (range) => {
+    expect(() => loadConfig({ ...base, TRUST_PROXY: range })).toThrow(/TRUST_PROXY/)
+  })
 
   it('accepts narrow proxy ranges', () => {
-    expect(loadConfig({ ...base, TRUST_PROXY: '10.0.0.0/8,fd00::/64,::1' }).trustProxy).toEqual(['10.0.0.0/8', 'fd00::/64', '::1'])
+    expect(loadConfig({ ...base, TRUST_PROXY: '10.0.0.0/8,fd00::/64,::1' }).trustProxy).toEqual([
+      '10.0.0.0/8',
+      'fd00::/64',
+      '::1',
+    ])
   })
 
   it('requires an https frontend in production and marks cookies Secure for https', () => {
-    expect(() => loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'http://app.example.com' })).toThrow(/https/)
-    expect(loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'https://app.example.com' }).secureCookies).toBe(true)
+    expect(() => loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'http://app.example.com' })).toThrow(
+      /https/,
+    )
+    expect(loadConfig({ ...base, NODE_ENV: 'production', CORS_ORIGIN: 'https://app.example.com' }).secureCookies).toBe(
+      true,
+    )
     expect(loadConfig({ ...base, CORS_ORIGIN: 'https://app.example.com' }).secureCookies).toBe(true)
     expect(loadConfig(base).secureCookies).toBe(false)
   })

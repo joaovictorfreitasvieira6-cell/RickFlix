@@ -63,7 +63,7 @@ describe('memberStats', () => {
     const stats = memberStats(mine, WORKS)
     expect(stats.reviewCount).toBe(3)
     expect(stats.averageGiven).toBe(4)
-    expect(stats.kindCounts).toEqual({ movie: 2, game: 1 })
+    expect(stats.kindCounts).toEqual({ movie: 2, series: 0, game: 1 })
   })
 
   it('picks the most frequent genre and breaks ties alphabetically', () => {

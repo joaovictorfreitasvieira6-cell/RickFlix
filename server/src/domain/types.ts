@@ -1,5 +1,7 @@
 /** Mirrors src/domain/types.ts of the frontend, plus the fields the server owns. */
-export type WorkKind = 'movie' | 'game'
+export type WorkKind = 'movie' | 'series' | 'game'
+/** Kinds that come from TMDB. */
+export type TitleKind = Exclude<WorkKind, 'game'>
 export type WorkSource = 'tmdb' | 'rawg'
 export type WatchStatus = 'want' | 'done'
 
@@ -52,4 +54,6 @@ export interface SearchResult {
   genres: string[]
   synopsis: string
   coverUrl: string
+  /** Games only, and only in a title's details. */
+  platforms?: string[]
 }

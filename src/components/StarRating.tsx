@@ -13,7 +13,9 @@ export function StarRating({ value, onChange, label = 'Nota' }: StarRatingProps)
     return (
       <span className="star-rating" role="img" aria-label={`${label}: ${value} de ${MAX_STARS}`}>
         {Array.from({ length: MAX_STARS }, (_, index) => (
-          <span key={index} className={index < Math.round(value) ? 'star star--on' : 'star'} aria-hidden="true">★</span>
+          <span key={index} className={index < Math.round(value) ? 'star star--on' : 'star'} aria-hidden="true">
+            ★
+          </span>
         ))}
       </span>
     )

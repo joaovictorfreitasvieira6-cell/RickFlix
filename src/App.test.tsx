@@ -5,17 +5,34 @@ import { App } from './App'
 import { LocalCatalogRepository } from './services/repository'
 import { SEED_DATA } from './data/seed'
 import { StarRating } from './components/StarRating'
+import { SearchProvider } from './search/SearchContext'
+import { FakeWorkSearchProvider } from './search/FakeWorkSearchProvider'
+import { SignedIn } from './test/signedInClient'
+import { FakeTitlesApi } from './test/fakeTitlesApi'
+import { TitlesContext } from './titles/titlesStore'
 
 class MemoryStorage {
   private data = new Map<string, string>()
-  getItem(key: string) { return this.data.get(key) ?? null }
-  setItem(key: string, value: string) { this.data.set(key, value) }
+  getItem(key: string) {
+    return this.data.get(key) ?? null
+  }
+  setItem(key: string, value: string) {
+    this.data.set(key, value)
+  }
 }
 
 function renderAt(path: string) {
   window.history.pushState({}, '', path)
   const repository = new LocalCatalogRepository(new MemoryStorage(), SEED_DATA)
-  return render(<App repository={repository} />)
+  return render(
+    <SignedIn>
+      <TitlesContext.Provider value={new FakeTitlesApi()}>
+        <SearchProvider provider={new FakeWorkSearchProvider()}>
+          <App repository={repository} />
+        </SearchProvider>
+      </TitlesContext.Provider>
+    </SignedIn>,
+  )
 }
 
 beforeEach(() => {
@@ -23,49 +40,25 @@ beforeEach(() => {
 })
 
 describe('navigation', () => {
-  it('shows the five sections in the sidebar', () => {
+  it('shows the four sections in the navigation dock', () => {
     renderAt('/')
     const menu = screen.getByRole('navigation')
-    for (const label of ['Dashboard', 'Explorar', 'Cadastrar obra', 'Perfil', 'Minha Dimensão']) {
+    for (const label of ['Painel', 'Explorar', 'Perfil', 'Minha Dimensão']) {
       expect(within(menu).getByRole('link', { name: label })).toBeInTheDocument()
     }
-  })
-
-  it('shows the dashboard statistics and the friends\' reviews', () => {
-    renderAt('/')
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Suas estatísticas' })).toBeInTheDocument()
-    expect(screen.getByText('Ana Lima')).toBeInTheDocument()
-  })
-})
-
-describe('explore page', () => {
-  it('filters the catalog by kind', async () => {
-    renderAt('/explore')
-    const user = userEvent.setup()
-    await user.selectOptions(screen.getByLabelText('Tipo'), 'game')
-    expect(screen.getByRole('link', { name: /Red Dead Redemption 2/ })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Interestelar/ })).not.toBeInTheDocument()
-  })
-
-  it('shows an empty message when no work matches', async () => {
-    renderAt('/explore')
-    const user = userEvent.setup()
-    await user.selectOptions(screen.getByLabelText('Gênero'), 'Roguelike')
-    await user.selectOptions(screen.getByLabelText('Tipo'), 'movie')
-    expect(screen.getByText('Nenhuma obra com esses filtros.')).toBeInTheDocument()
-  })
-
-  it('clears the filters back to the full catalog', async () => {
-    renderAt('/explore')
-    const user = userEvent.setup()
-    await user.selectOptions(screen.getByLabelText('Tipo'), 'game')
-    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(screen.getByRole('link', { name: /Interestelar/ })).toBeInTheDocument()
   })
 })
 
 describe('work page', () => {
+  it('labels threads as a local preview and requires confirmation to reveal a spoiler', async () => {
+    renderAt('/works/outer-wilds')
+    const user = userEvent.setup()
+    expect(screen.getByText(/tópicos, respostas e votos não são salvos/)).toBeInTheDocument()
+    const reveal = screen.getAllByRole('button', { name: 'Revelar spoiler' })[0]
+    await user.click(reveal)
+    expect(reveal).not.toBeInTheDocument()
+  })
+
   it('lets you rate a work and write a review, and shows it afterwards', async () => {
     renderAt('/works/outer-wilds')
     const user = userEvent.setup()
@@ -75,22 +68,6 @@ describe('work page', () => {
 
     expect(screen.getByRole('heading', { name: 'Sua avaliação' })).toBeInTheDocument()
     expect(screen.getByText('Muito bom')).toBeInTheDocument()
-  })
-
-  it('counts one review when the same member rates a work twice', async () => {
-    renderAt('/works/new')
-    const user = userEvent.setup()
-    await user.type(screen.getByLabelText('Título'), 'Obra de teste')
-    await user.type(screen.getByLabelText('Gêneros (separados por vírgula)'), 'Drama')
-    await user.click(screen.getByRole('button', { name: 'Cadastrar' }))
-
-    await user.click(screen.getByRole('button', { name: '4 estrelas' }))
-    await user.click(screen.getByRole('button', { name: 'Salvar avaliação' }))
-    await user.click(screen.getByRole('button', { name: '2 estrelas' }))
-    await user.click(screen.getByRole('button', { name: 'Salvar avaliação' }))
-
-    expect(screen.getByText('1 avaliação(ões)')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Média do grupo: 2 de 5' })).toBeInTheDocument()
   })
 
   it('shows an error when saving without a rating', async () => {
@@ -107,30 +84,18 @@ describe('work page', () => {
 })
 
 describe('my list (Minha Dimensão)', () => {
-  it('adds a work, marks it as done and removes it', async () => {
+  it('marks a game as done and removes it', async () => {
     renderAt('/my-list')
     const user = userEvent.setup()
 
-    await user.selectOptions(screen.getByLabelText('Obra do catálogo'), 'rdr2')
-    await user.click(screen.getByRole('button', { name: 'Adicionar' }))
-    expect(screen.getByRole('link', { name: 'Red Dead Redemption 2' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Hades' })).toBeInTheDocument()
 
-    const row = screen.getByRole('link', { name: 'Red Dead Redemption 2' }).closest('li') as HTMLElement
+    const row = screen.getByRole('link', { name: 'Hades' }).closest('li') as HTMLElement
     await user.click(within(row).getByRole('button', { name: 'Marcar como concluída' }))
     expect(within(row).getByRole('button', { name: 'Marcar como pendente' })).toBeInTheDocument()
 
     await user.click(within(row).getByRole('button', { name: 'Remover' }))
-    expect(screen.queryByRole('link', { name: 'Red Dead Redemption 2' })).not.toBeInTheDocument()
-  })
-})
-
-describe('add work form', () => {
-  it('requires at least one genre before saving', async () => {
-    renderAt('/works/new')
-    const user = userEvent.setup()
-    await user.type(screen.getByLabelText('Título'), 'Novo filme')
-    await user.click(screen.getByRole('button', { name: 'Cadastrar' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('gênero')
+    expect(screen.queryByRole('link', { name: 'Hades' })).not.toBeInTheDocument()
   })
 })
 
@@ -146,5 +111,33 @@ describe('star rating', () => {
   it('is read-only without onChange and describes its value', () => {
     render(<StarRating value={4} label="Média" />)
     expect(screen.getByRole('img', { name: 'Média: 4 de 5' })).toBeInTheDocument()
+  })
+})
+
+describe('profile editing', () => {
+  it('lets the owner pick a ranked top film and shows it first in the showcase', async () => {
+    renderAt('/profile')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Editar perfil' }))
+    await user.click(screen.getByRole('checkbox', { name: /Crepúsculo Neon/ }))
+    await user.click(screen.getByRole('checkbox', { name: /Interestelar/ }))
+    await user.click(screen.getByRole('button', { name: 'Salvar perfil' }))
+
+    const showcase = screen.getByRole('region', { name: 'Top filmes' })
+    const items = within(showcase).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Crepúsculo Neon')
+    expect(items[1]).toHaveTextContent('Interestelar')
+    expect(within(showcase).getByText('Escolhidos pelo membro')).toBeInTheDocument()
+  })
+
+  it("does not offer editing on another member's profile", () => {
+    renderAt('/profile/ana')
+    expect(screen.queryByRole('button', { name: 'Editar perfil' })).not.toBeInTheDocument()
+  })
+
+  it('shows the automatic top when the owner has not picked any film', () => {
+    renderAt('/profile')
+    const showcase = screen.getByRole('region', { name: 'Top filmes' })
+    expect(within(showcase).getByText('Automático: melhores notas')).toBeInTheDocument()
   })
 })

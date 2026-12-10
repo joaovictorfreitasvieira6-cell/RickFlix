@@ -18,13 +18,13 @@ cp .env.example .env          # then set INVITE_CODE (see the comment in the fil
 npm run dev                   # http://127.0.0.1:3001
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Starts with reload on change |
-| `npm test` | Runs the Vitest suite (in-memory database) |
-| `npm run lint` | oxlint |
-| `npm run typecheck` | TypeScript without emitting |
-| `npm run build` / `npm start` | Compiles to `dist/` and runs it |
+| Script                        | What it does                               |
+| ----------------------------- | ------------------------------------------ |
+| `npm run dev`                 | Starts with reload on change               |
+| `npm test`                    | Runs the Vitest suite (in-memory database) |
+| `npm run lint`                | oxlint                                     |
+| `npm run typecheck`           | TypeScript without emitting                |
+| `npm run build` / `npm start` | Compiles to `dist/` and runs it            |
 
 Without `TMDB_API_KEY` / `RAWG_API_KEY`, search returns built-in fictional fixtures, so the
 whole flow works before the keys exist.
@@ -61,25 +61,30 @@ Call the API with `fetch(url, { credentials: 'include' })` and JSON bodies
 All routes are under `/api`. Everything except `health`, `auth/register`, `auth/login` and
 `auth/logout` needs a session. Errors come back as `{ "error": { "code", "message", "details?" } }`.
 
-| Method | Path | Body / query | Notes |
-|---|---|---|---|
-| GET | `/health` | | Liveness |
-| POST | `/auth/register` | `{ inviteCode, name, handle, password }` | 201, sets the cookie. Password ≥ 10 chars |
-| POST | `/auth/login` | `{ handle, password }` | Sets the cookie |
-| POST | `/auth/logout` | | 204 |
-| GET | `/auth/me` | | Current member |
-| GET | `/members` | | Group members |
-| GET | `/search` | `?kind=movie\|game&q=` | Normalized `{ source, externalId, kind, title, year, genres, synopsis, coverUrl }` |
-| GET | `/works` | `?kind=` | |
-| GET | `/works/:workId` | | |
-| POST | `/works` | `{ kind, title, year, genres?, synopsis?, coverUrl? }` | Manual entry |
-| POST | `/works/import` | a search result | 201 when new, 200 with the existing work for the same `source` + `externalId` |
-| GET | `/reviews` | `?workId=&memberId=` | Everyone's reviews |
-| PUT | `/works/:workId/review` | `{ rating: 1-5, text?: ≤ 800 chars }` | Upsert of the caller's own review |
-| DELETE | `/works/:workId/review` | | Own review only |
-| GET | `/watchlist` | `?memberId=` | Defaults to the caller |
-| PUT | `/watchlist/:workId` | `{ status: "want" \| "done" }` | Upsert, caller only |
-| DELETE | `/watchlist/:workId` | | Caller only |
+| Method  | Path                                           | Body / query                                                               | Notes                                                                                     |
+| ------- | ---------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| GET     | `/health`                                      |                                                                            | Liveness                                                                                  |
+| POST    | `/auth/register`                               | `{ inviteCode, name, handle, password }`                                   | 201, sets the cookie. Password ≥ 10 chars                                                 |
+| POST    | `/auth/login`                                  | `{ handle, password }`                                                     | Sets the cookie                                                                           |
+| POST    | `/auth/logout`                                 |                                                                            | 204                                                                                       |
+| GET     | `/auth/me`                                     |                                                                            | Current member                                                                            |
+| GET     | `/members`                                     |                                                                            | Group members                                                                             |
+| GET     | `/search`                                      | `?kind=movie\|series\|game&q=`                                             | Normalized `{ source, externalId, kind, title, year, genres, synopsis, coverUrl }`        |
+| GET     | `/browse`                                      | `?kind=movie\|series\|game&list=trending\|popular\|top_rated&page=&genre=` | TMDB or RAWG lists, cached 10 min. `genre`: known TMDB id or RAWG category                |
+| GET     | `/tmdb/:kind/:externalId`                      |                                                                            | `{ title, work, reviews, watchStatus }`; `work` is `null` until someone rates or lists it |
+| PUT     | `/tmdb/:kind/:externalId/review`               | `{ rating, text? }`                                                        | Creates the work from TMDB data if needed, then saves the review                          |
+| PUT     | `/tmdb/:kind/:externalId/watchlist`            | `{ status }`                                                               | Same, for the watchlist                                                                   |
+| GET/PUT | `/rawg/:externalId`, `…/review`, `…/watchlist` | as above                                                                   | Same for RAWG games; the title carries `platforms`                                        |
+| GET     | `/works`                                       | `?kind=`                                                                   |                                                                                           |
+| GET     | `/works/:workId`                               |                                                                            |                                                                                           |
+| POST    | `/works`                                       | `{ kind, title, year, genres?, synopsis?, coverUrl? }`                     | Manual entry                                                                              |
+| POST    | `/works/import`                                | a search result                                                            | 201 when new, 200 with the existing work for the same `source` + `kind` + `externalId`    |
+| GET     | `/reviews`                                     | `?workId=&memberId=`                                                       | Everyone's reviews                                                                        |
+| PUT     | `/works/:workId/review`                        | `{ rating: 1-5, text?: ≤ 800 chars }`                                      | Upsert of the caller's own review                                                         |
+| DELETE  | `/works/:workId/review`                        |                                                                            | Own review only                                                                           |
+| GET     | `/watchlist`                                   | `?memberId=`                                                               | Defaults to the caller                                                                    |
+| PUT     | `/watchlist/:workId`                           | `{ status: "want" \| "done" }`                                             | Upsert, caller only                                                                       |
+| DELETE  | `/watchlist/:workId`                           |                                                                            | Caller only                                                                               |
 
 The acting member always comes from the session; bodies with a `memberId` are rejected.
 
@@ -94,7 +99,7 @@ it), and `Work` has `source` / `externalId` (both `null` for manual entries).
   logged or returned. Cookies are redacted from logs.
 - Every query is a prepared statement with bound parameters.
 - Helmet headers (`default-src 'none'`, nosniff, frame-ancestors none), a 16 KB body limit,
-  a global rate limit (120 requests per minute) and 30 searches per minute.
+  a global rate limit (120 requests per minute) 30 searches per minute and 60 browse requests per minute.
 - Cover URLs must be `https:` (or empty), so `javascript:` or `data:` URLs cannot reach the UI.
 - Text fields are stored as typed. The frontend must render them as text (React's default;
   never `dangerouslySetInnerHTML`) and use `coverUrl` only in `<img src>`.

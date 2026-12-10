@@ -10,28 +10,37 @@ type Dict = Record<string, unknown>
 const isRecord = (value: unknown): value is Dict => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isText = (value: unknown): value is string => typeof value === 'string'
 const isStringList = (value: unknown): value is string[] => Array.isArray(value) && value.every(isText)
-const isKind = (value: unknown): value is WorkKind => value === 'movie' || value === 'game'
+const isKind = (value: unknown): value is WorkKind => value === 'movie' || value === 'series' || value === 'game'
 const isDate = (value: unknown): value is string => isText(value) && !Number.isNaN(Date.parse(value))
-const isRating = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5
+const isRating = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5
 
-/** Keeps an optional image address only when it is safe. */
-function safeImage(value: unknown): string | undefined {
-  return isText(value) && isSafeImageUrl(value) ? value : undefined
-}
-
-function toMember(value: unknown): Member | null {
+function toMember(value: unknown, allowLocalHttp: boolean): Member | null {
   if (!isRecord(value) || !isText(value.id) || !isText(value.name) || !isText(value.handle)) return null
-  return { id: value.id, name: value.name, handle: value.handle }
+  const member: Member = { id: value.id, name: value.name, handle: value.handle }
+  // Profile fields are optional. An unsafe picture is dropped, not the whole member.
+  if (isText(value.avatarUrl) && value.avatarUrl !== '' && isSafeImageUrl(value.avatarUrl, allowLocalHttp))
+    member.avatarUrl = value.avatarUrl
+  if (isText(value.bannerUrl) && value.bannerUrl !== '' && isSafeImageUrl(value.bannerUrl, allowLocalHttp))
+    member.bannerUrl = value.bannerUrl
+  if (isStringList(value.topMovieIds)) member.topMovieIds = value.topMovieIds
+  if (isStringList(value.topGameIds)) member.topGameIds = value.topGameIds
+  return member
 }
 
-function toWork(value: unknown): Work | null {
+function toWork(value: unknown, allowLocalHttp: boolean): Work | null {
   if (!isRecord(value)) return null
   const { id, kind, title, year, genres, synopsis, coverUrl, createdBy } = value
-  if (!isText(id) || !isKind(kind) || !isText(title) || !title.trim() || !Number.isInteger(year)) return null
+  if (!isText(id) || !isKind(kind) || !isText(title) || !title.trim() || !(year === null || Number.isInteger(year)))
+    return null
   if (!isStringList(genres) || !isText(synopsis) || !isText(createdBy)) return null
-  // A cover that is not safe is cleared, so the work stays and shows the placeholder.
-  const safeCover = coverUrl === '' ? '' : safeImage(coverUrl) ?? ''
-  return { id, kind, title, year: year as number, genres, synopsis, coverUrl: safeCover, createdBy }
+  // A cover that is not safe (or too large) is cleared, so the work stays and shows the placeholder.
+  const safeCover = isText(coverUrl) && coverUrl !== '' && isSafeImageUrl(coverUrl, allowLocalHttp) ? coverUrl : ''
+  const work: Work = { id, kind, title, year: year as number | null, genres, synopsis, coverUrl: safeCover, createdBy }
+  // Import origin: kept so an imported work is recognised and not imported twice.
+  if (value.source === 'tmdb' || value.source === 'rawg') work.source = value.source
+  if (isText(value.externalId)) work.externalId = value.externalId
+  return work
 }
 
 function toReview(value: unknown): Review | null {
@@ -54,14 +63,17 @@ function toWatchEntry(value: unknown): WatchEntry | null {
  * Returns a checked snapshot, or null when the top level is not usable (the caller then falls back to the seed).
  * Items that fail their checks are dropped, and so are reviews and list entries that point to missing members or works.
  */
-export function sanitizeSnapshot(value: unknown): CatalogSnapshot | null {
+export function sanitizeSnapshot(value: unknown, allowLocalHttp = false): CatalogSnapshot | null {
   if (!isRecord(value)) return null
   const { members, works, reviews, watchlist } = value
-  if (!Array.isArray(members) || !Array.isArray(works) || !Array.isArray(reviews) || !Array.isArray(watchlist)) return null
+  if (!Array.isArray(members) || !Array.isArray(works) || !Array.isArray(reviews) || !Array.isArray(watchlist))
+    return null
 
-  const checkedMembers = members.map(toMember).filter((item): item is Member => item !== null)
+  const checkedMembers = members
+    .map((item) => toMember(item, allowLocalHttp))
+    .filter((item): item is Member => item !== null)
   if (checkedMembers.length === 0) return null
-  const checkedWorks = works.map(toWork).filter((item): item is Work => item !== null)
+  const checkedWorks = works.map((item) => toWork(item, allowLocalHttp)).filter((item): item is Work => item !== null)
 
   const memberIds = new Set(checkedMembers.map((member) => member.id))
   const workIds = new Set(checkedWorks.map((work) => work.id))

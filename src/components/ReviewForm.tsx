@@ -5,7 +5,8 @@ import { REVIEW_TEXT_MAX_LENGTH, validateReview } from '../domain/validation'
 interface ReviewFormProps {
   initialRating?: number
   initialText?: string
-  onSubmit: (rating: number, text: string) => void
+  /** May save asynchronously; a rejection is shown in the form. */
+  onSubmit: (rating: number, text: string) => void | Promise<void>
 }
 
 /** Form to rate a work (1 to 5 stars) and write an optional review. */
@@ -13,13 +14,19 @@ export function ReviewForm({ initialRating = 0, initialText = '', onSubmit }: Re
   const [rating, setRating] = useState(initialRating)
   const [text, setText] = useState(initialText)
   const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const problem = validateReview(rating, text.trim())
     setError(problem)
     if (problem) return
-    onSubmit(rating, text.trim())
+    const saved = onSubmit(rating, text.trim())
+    if (!saved) return
+    setSaving(true)
+    saved
+      .catch((caught: unknown) => setError(caught instanceof Error ? caught.message : 'Não foi possível salvar.'))
+      .finally(() => setSaving(false))
   }
 
   return (
@@ -35,8 +42,14 @@ export function ReviewForm({ initialRating = 0, initialText = '', onSubmit }: Re
           maxLength={REVIEW_TEXT_MAX_LENGTH + 100}
         />
       </label>
-      {error && <p className="form__error" role="alert">{error}</p>}
-      <button type="submit" className="button button--primary">Salvar avaliação</button>
+      {error && (
+        <p className="form__error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="button button--primary" disabled={saving}>
+        Salvar avaliação
+      </button>
     </form>
   )
 }

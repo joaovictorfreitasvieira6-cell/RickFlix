@@ -1,5 +1,7 @@
+import { KIND_LABELS } from '../domain/kinds';
+import { titleRef, titleUrl } from '../titles/titlePaths';
 import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useCatalog } from "../state/useCatalog";
 import {
   averageRating,
@@ -177,6 +179,9 @@ export function WorkPage() {
     );
   }
 
+  const ref = titleRef(work);
+  if (ref) return <Navigate to={titleUrl(ref)} replace />;
+
   const workReviews = reviewsForWork(snapshot.reviews, work.id);
   const avg = averageRating(workReviews);
   const mine = workReviews.find(
@@ -293,7 +298,7 @@ export function WorkPage() {
     );
   }
 
-  const kindLabel = work.kind === "movie" ? "Filme" : "Jogo";
+  const kindLabel = KIND_LABELS[work.kind];
 
   return (
     <div className="page work-page">
@@ -304,7 +309,7 @@ export function WorkPage() {
 
         <div className="work-stage-hero__main">
           <p className="work-stage-hero__meta mono-meta">
-            {kindLabel} · {work.year} · {work.genres.join(" / ")}
+            {kindLabel} · {work.year ?? "Ano desconhecido"} · {work.genres.join(" / ")}
           </p>
 
           <h1 id="work-title" className="work-stage-hero__title">
@@ -363,6 +368,7 @@ export function WorkPage() {
 
       <div className="work-workspace">
         <section className="threads-section" aria-labelledby="threads-title">
+          <p className="muted">Prévia local: tópicos, respostas e votos não são salvos nem compartilhados.</p>
           {openThread ? (
             <div className="thread-channel">
               <header className="section-head">

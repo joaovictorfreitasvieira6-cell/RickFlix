@@ -30,7 +30,9 @@ describe('applyFilter', () => {
   })
 
   it('combines filters with AND', () => {
-    expect(applyFilter(WORKS, { ...DEFAULT_FILTER, kind: 'movie', year: 2020, genre: 'Drama' }).map((w) => w.id)).toEqual(['a'])
+    expect(
+      applyFilter(WORKS, { ...DEFAULT_FILTER, kind: 'movie', year: 2020, genre: 'Drama' }).map((w) => w.id),
+    ).toEqual(['a'])
   })
 
   it('returns nothing when no work matches', () => {

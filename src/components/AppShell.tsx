@@ -1,4 +1,9 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useCatalog } from '../state/useCatalog';
+import { useTheme } from '../theme/useTheme';
+import { THEMES, THEME_LABELS } from '../theme/theme';
+import { SessionBox } from './SessionBox';
+import { TmdbCredit } from './TmdbCredit';
 import { SumiEStage } from "./SumiEStage";
 
 interface ChannelConfig {
@@ -10,10 +15,9 @@ interface ChannelConfig {
 }
 
 const MENU = [
-  { to: "/", label: "Dashboard", channelId: "dashboard", end: true },
+  { to: "/", label: "Painel", channelId: "dashboard", end: true },
   { to: "/explore", label: "Explorar", channelId: "explore" },
   { to: "/my-list", label: "Minha Dimensão", channelId: "mylist" },
-  { to: "/works/new", label: "Cadastrar obra", channelId: "create" },
 ];
 
 const CHANNELS: Record<string, ChannelConfig> = {
@@ -45,13 +49,6 @@ const CHANNELS: Record<string, ChannelConfig> = {
     accentHex: "#8ba64e",
     washFilter: "hue-rotate(38deg) saturate(0.88) contrast(1.06)",
   },
-  create: {
-    id: "create",
-    code: "CH-309",
-    freq: "141.12",
-    accentHex: "#d97336",
-    washFilter: "hue-rotate(-18deg) saturate(0.98) contrast(1.06)",
-  },
   profile: {
     id: "profile",
     code: "CH-001",
@@ -65,7 +62,6 @@ function resolveChannel(pathname: string): ChannelConfig {
   if (pathname === "/") return CHANNELS.dashboard;
   if (pathname.startsWith("/explore")) return CHANNELS.explore;
   if (pathname.startsWith("/my-list")) return CHANNELS.mylist;
-  if (pathname.startsWith("/works/new")) return CHANNELS.create;
   if (pathname.startsWith("/works/")) return CHANNELS.work;
   if (pathname.startsWith("/profile")) return CHANNELS.profile;
   return CHANNELS.work;
@@ -100,17 +96,21 @@ function IconOperator() {
 
 export function AppShell() {
   const { pathname } = useLocation();
+  const { storageError } = useCatalog();
+  const [theme, setTheme] = useTheme();
   const channel = resolveChannel(pathname);
 
   return (
-    <div className="app-shell" data-channel={channel.id}>
+    <div className="app-shell codec-shell" data-channel={channel.id}>
       <SumiEStage
         accentHex={channel.accentHex}
         washFilter={channel.washFilter}
       />
 
       <main className="content">
+        {storageError && <p className="msg msg--error" role="alert">{storageError}</p>}
         <Outlet />
+        <TmdbCredit />
       </main>
 
       <div className="dock-stage">
@@ -151,6 +151,20 @@ export function AppShell() {
                       <IconOperator />
                     </span>
                   </NavLink>
+                </li>
+                <li>
+                  <details className="codec-account">
+                    <summary className="deck-key"><span className="deck-key__cap">Conta</span></summary>
+                    <div className="codec-account__panel">
+                      <div className="theme-switch" role="group" aria-label="Modo de cor">
+                        {THEMES.map((mode) => (
+                          <button key={mode} type="button" className="theme-switch__option"
+                            aria-pressed={theme === mode} onClick={() => setTheme(mode)}>{THEME_LABELS[mode]}</button>
+                        ))}
+                      </div>
+                      <SessionBox />
+                    </div>
+                  </details>
                 </li>
               </ul>
             </nav>
